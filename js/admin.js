@@ -29,9 +29,6 @@
             const url = OC.generateUrl(
                 '/apps/victronsolarmonitor/api/configuration/' +
                 endpoint
-            ).replace(
-                /\/(?:index\.php\/)?apps\/victronsolarmonitor\//,
-                '/index.php/apps/victronsolarmonitor/'
             );
 
             const response = await fetch(

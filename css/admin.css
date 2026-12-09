@@ -58,3 +58,79 @@
 #vsm-result.error {
     color: var(--color-error-text, #d95050);
 }
+
+/* MQTT device discovery */
+
+#vsm-discovery {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+}
+
+#vsm-discovery-filters {
+    width: 100%;
+    max-width: 600px;
+    box-sizing: border-box;
+    font-family: monospace;
+    padding: 10px;
+    resize: vertical;
+}
+
+#vsm-discovery-status {
+    padding: 12px 0;
+    font-weight: 600;
+}
+
+#vsm-discovery-status.success {
+    color: var(--color-success-text, #2d9960);
+}
+
+#vsm-discovery-status.error {
+    color: var(--color-error-text, #d95050);
+}
+
+.vsm-device {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+}
+
+.vsm-device summary {
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.vsm-device-count {
+    float: right;
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+}
+
+.vsm-device-prefix {
+    font-family: monospace;
+    overflow-wrap: anywhere;
+    margin: 8px 0;
+}
+
+.vsm-device table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+.vsm-device th,
+.vsm-device td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.vsm-device td {
+    font-family: monospace;
+    font-size: 12px;
+}

@@ -1,6 +1,7 @@
 <?php
 style('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'admin');
+script('victronsolarmonitor', 'discovery');
 ?>
 
 <div id="vsm-admin" class="section">
@@ -84,4 +85,45 @@ script('victronsolarmonitor', 'admin');
         </p>
 
     </form>
+
+    <section id="vsm-discovery">
+
+        <h2>MQTT device discovery</h2>
+
+        <p>Scan the configured MQTT broker to discover
+           solar equipment and available measurements.</p>
+
+        <div class="vsm-field">
+            <label for="vsm-discovery-filters">
+                MQTT topic filters
+            </label>
+
+            <textarea id="vsm-discovery-filters"
+                      rows="5">victron/#
+N/#
+solar/#
+grid_meter/#</textarea>
+
+            <p>Enter one MQTT topic filter per line.
+               Custom topic filters are supported.</p>
+        </div>
+
+        <button type="button" class="primary"
+                id="vsm-discover">
+            Discover devices
+        </button>
+
+        <p id="vsm-discovery-status"
+           role="status"
+           aria-live="polite"></p>
+
+        <div id="vsm-discovery-results"></div>
+
+        <p class="vsm-help">
+            Discovery listens for MQTT messages for
+            approximately 10 seconds. No equipment
+            control commands are transmitted.
+        </p>
+
+    </section>
 </div>
