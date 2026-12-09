@@ -75,6 +75,19 @@ class DeviceConfig {
 
             $prefixes[$prefix] = true;
 
+            $profile = (string) ($device['profile'] ?? 'generic');
+
+            if (!in_array($profile, [
+                'generic',
+                'venus',
+                'vedirect_raw',
+                'vedirect_converted',
+            ], true)) {
+                throw new \InvalidArgumentException(
+                    'Invalid measurement profile.'
+                );
+            }
+
             $measurements = $device['measurements'] ?? [];
 
             if (
@@ -118,7 +131,7 @@ class DeviceConfig {
                     !is_finite((float) $scale) ||
                     !in_array(
                         $format,
-                        ['numeric', 'json_value'],
+                        ['numeric', 'json_value', 'text', 'json_text'],
                         true
                     )
                 ) {
@@ -141,6 +154,9 @@ class DeviceConfig {
                     'unit' => $unit,
                     'scale' => (float) $scale,
                     'format' => $format,
+                    'protected' => (bool) (
+                        $measurement['protected'] ?? true
+                    ),
                     'enabled' => (bool) (
                         $measurement['enabled'] ?? true
                     ),
@@ -152,6 +168,7 @@ class DeviceConfig {
                 'name' => $name,
                 'type' => $type,
                 'source' => $source,
+                'profile' => $profile,
                 'enabled' => (bool) (
                     $device['enabled'] ?? true
                 ),

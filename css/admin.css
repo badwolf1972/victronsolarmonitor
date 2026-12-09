@@ -316,3 +316,33 @@
     font-size: 12px;
     overflow-wrap: anywhere;
 }
+
+/* Measurement profiles and mapping protection */
+
+#vsm-admin .vsm-device-controls select {
+    min-width: 260px;
+    max-width: 100%;
+}
+
+#vsm-admin .vsm-device-controls {
+    row-gap: 12px;
+}
+
+#vsm-admin .vsm-mapping-table {
+    min-width: 1300px;
+}
+
+#vsm-admin .vsm-mapping-table th:last-child,
+#vsm-admin .vsm-mapping-table td:last-child {
+    min-width: 75px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#vsm-admin .vsm-mapping-table td:nth-child(8) {
+    text-align: left;
+}
+
+#vsm-admin .vsm-mapping-table td:nth-child(6) select {
+    min-width: 115px;
+}

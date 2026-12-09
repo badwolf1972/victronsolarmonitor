@@ -3,6 +3,9 @@
 
     const explicitMappings = {
         voltage_v: ['Voltage', 'V', 1, true],
+        power_in_watts: ['Charging power', 'W', 1, true],
+        power_out_watts: ['Discharging power', 'W', 1, true],
+
         current_a: ['Current', 'A', 1, true],
         power_w: ['Power', 'W', 1, true],
         voltage_mv: ['Voltage', 'V', 0.001, true],
@@ -84,20 +87,105 @@
         h18: 'Charged energy'
     };
 
-    function suggest(topic) {
+
+    const profiles = {
+        generic: 'Generic MQTT',
+        venus: 'Victron Venus OS',
+        vedirect_raw: 'Victron VE.Direct - raw values',
+        vedirect_converted: 'Victron VE.Direct - partially converted bridge'
+    };
+
+    const veDirectMappings = {
+        v: ['Battery voltage', 'V', 0.001, true],
+        i: ['Battery current', 'A', 0.001, true],
+        p: ['Battery power', 'W', 1, true],
+        soc: ['State of charge', '%', 0.1, true],
+        ce: ['Consumed capacity', 'Ah', 0.001, true],
+        t: ['Battery temperature', '°C', 1, true],
+        ttg: ['Time remaining', 'min', 1, true],
+        vpv: ['Solar panel voltage', 'V', 0.001, true],
+        ppv: ['Solar generation', 'W', 1, true],
+        h1: ['Deepest discharge', 'Ah', 0.001, false],
+        h2: ['Last discharge', 'Ah', 0.001, false],
+        h3: ['Average discharge', 'Ah', 0.001, false],
+        h4: ['Charge cycles', '', 1, true],
+        h5: ['Full discharges', '', 1, false],
+        h6: ['Cumulative consumed capacity', 'Ah', 0.001, false],
+        h7: ['Minimum battery voltage', 'V', 0.001, false],
+        h8: ['Maximum battery voltage', 'V', 0.001, false],
+        h9: ['Time since full charge', 'h', 1 / 3600, false],
+        h10: ['Automatic synchronisations', '', 1, false],
+        h11: ['Low voltage alarms', '', 1, false],
+        h12: ['High voltage alarms', '', 1, false],
+        h15: ['Minimum auxiliary voltage', 'V', 0.001, false],
+        h16: ['Maximum auxiliary voltage', 'V', 0.001, false],
+        h17: ['Discharged energy', 'kWh', 0.01, false],
+        h18: ['Charged energy', 'kWh', 0.01, false],
+        alarm: ['Alarm status', '', 1, true, 'text'],
+        bmv: ['Battery monitor model', '', 1, false, 'text'],
+        fw: ['Firmware version', '', 1, false, 'text'],
+        pid: ['Product identifier', '', 1, false, 'text'],
+        ser: ['Serial number', '', 1, false, 'text'],
+        ar: ['Alarm reason', '', 1, false],
+        cs: ['Charging state', '', 1, false],
+        err: ['Error code', '', 1, false]
+    };
+
+    function defaultProfile(prefix) {
+        return prefix.startsWith('N/') ? 'venus' : 'generic';
+    }
+
+    function suggest(topic, profile = 'generic') {
 
         const parts = topic.split('/');
         const key = parts[parts.length - 1].toLowerCase();
 
         let mapping = null;
 
-        if (parts[0] === 'N' && parts.length >= 5) {
+        if (profile === 'venus' && parts[0] === 'N' && parts.length >= 5) {
             mapping = venusMappings[parts.slice(4).join('/')];
         }
 
-        if (!mapping) {
+
+        if (!mapping && Object.hasOwn(explicitMappings, key)) {
             mapping = explicitMappings[key];
         }
+
+        if (!mapping && (
+            profile === 'vedirect_raw' ||
+            profile === 'vedirect_converted'
+        )) {
+            // H fields differ between battery monitors and MPPTs.
+            // Only use battery history mappings for battery topics.
+            const battery = /shunt|battery|bmv/i.test(
+                parts.slice(0, -1).join('/')
+            );
+
+            if (
+                Object.hasOwn(veDirectMappings, key) &&
+                (!/^h[0-9]+$/.test(key) || battery)
+            ) {
+                mapping = [...veDirectMappings[key]];
+
+                if (
+                    profile === 'vedirect_converted' &&
+                    ['v', 'i', 'ce'].includes(key)
+                ) {
+                    mapping[2] = 1;
+                }
+
+                // The converted bridge profile is based on the
+                // verified SmartShunt fields. PV scaling remains
+                // bridge-specific and must be configured manually.
+                if (
+                    profile === 'vedirect_converted' &&
+                    key === 'vpv'
+                ) {
+                    mapping = null;
+                }
+            }
+        }
+
 
         if (Array.isArray(mapping)) {
             return {
@@ -105,7 +193,12 @@
                 unit: mapping[1],
                 scale: mapping[2],
                 recommended: mapping[3],
-                confident: true
+                confident: true,
+                format: mapping[4] || (
+                    profile === 'venus' && parts[0] === 'N'
+                        ? 'json_value'
+                        : 'numeric'
+                )
             };
         }
 
@@ -121,10 +214,11 @@
             unit: '',
             scale: 1,
             recommended: false,
-            confident: false
+            confident: false,
+            format: null
         };
     }
 
-    window.VSMMeasurementMapping = { suggest };
+    window.VSMMeasurementMapping = { suggest, profiles, defaultProfile };
 
 })();

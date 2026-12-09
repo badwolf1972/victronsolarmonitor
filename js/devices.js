@@ -73,6 +73,21 @@
             return input;
         }
 
+
+        function isNumeric(value) {
+            if (typeof value === 'number') {
+                return Number.isFinite(value);
+            }
+
+            if (typeof value !== 'string') {
+                return false;
+            }
+
+            return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
+                .test(value.trim()) &&
+                Number.isFinite(Number(value));
+        }
+
         function detectFormat(value) {
             try {
                 const parsed = JSON.parse(value);
@@ -80,18 +95,21 @@
                 if (
                     parsed !== null &&
                     typeof parsed === 'object' &&
-                    typeof parsed.value === 'number'
+                    Object.hasOwn(parsed, 'value')
                 ) {
-                    return 'json_value';
+                    return typeof parsed.value === 'string' &&
+                        !isNumeric(parsed.value)
+                        ? 'json_text'
+                        : 'json_value';
                 }
             } catch (error) {
                 // Plain MQTT payload.
             }
 
-            return 'numeric';
+            return isNumeric(value) ? 'numeric' : 'text';
         }
 
-        function previewValue(measurement) {
+        function previewValue(measurement, profile = 'generic') {
             const raw = samples.get(measurement.topic);
 
             if (raw === undefined) {
@@ -100,7 +118,10 @@
 
             let value = raw;
 
-            if (measurement.format === 'json_value') {
+            if (
+                measurement.format === 'json_value' ||
+                measurement.format === 'json_text'
+            ) {
                 try {
                     value = JSON.parse(raw)?.value;
                 } catch (error) {
@@ -111,21 +132,52 @@
             if (
                 value === null ||
                 value === undefined ||
-                typeof value === 'boolean' ||
-                typeof value === 'object' ||
-                String(value).trim() === ''
+                String(value).trim() === '' ||
+                /^(null|undefined|unknown|unavailable|nan|n\/a|---)$/i
+                    .test(String(value).trim())
             ) {
+                return 'Unavailable';
+            }
+
+            if (
+                measurement.format === 'text' ||
+                measurement.format === 'json_text'
+            ) {
+                return typeof value === 'object'
+                    ? 'Invalid text'
+                    : String(value);
+            }
+
+            if (!isNumeric(value)) {
                 return 'Not numeric';
             }
 
-            if (String(measurement.scale).trim() === '') {
+            const key = measurement.topic.split('/').pop().toLowerCase();
+
+            const veDirect =
+                profile === 'vedirect_raw' ||
+                profile === 'vedirect_converted';
+
+            if (veDirect && key === 'ttg' && Number(value) === -1) {
+                return 'Unavailable';
+            }
+
+            if (!isNumeric(measurement.scale)) {
                 return 'Invalid scale';
             }
 
             const result = Number(value) * Number(measurement.scale);
 
             if (!Number.isFinite(result)) {
-                return 'Not numeric';
+                return 'Unavailable';
+            }
+
+            if (
+                key === 'soc' &&
+                measurement.unit === '%' &&
+                (result < 0 || result > 100)
+            ) {
+                return 'Invalid SOC';
             }
 
             return Number(result.toFixed(6)) +
@@ -133,6 +185,8 @@
         }
 
         function mergeDiscovery(discovered) {
+
+            samples.clear();
 
             for (const incoming of discovered) {
 
@@ -146,6 +200,8 @@
                         name: incoming.type,
                         type: incoming.type,
                         source: incoming.source,
+                        profile: window.VSMMeasurementMapping
+                            .defaultProfile(incoming.prefix),
                         enabled: false,
                         measurements: []
                     };
@@ -168,7 +224,7 @@
 
                         const suggestion =
                             window.VSMMeasurementMapping.suggest(
-                                incomingMeasurement.topic
+                                incomingMeasurement.topic, device.profile
                             );
 
                         device.measurements.push({
@@ -176,7 +232,9 @@
                             label: suggestion.label,
                             unit: suggestion.unit,
                             scale: suggestion.scale,
-                            format: detectFormat(incomingMeasurement.value),
+                            format: suggestion.format ||
+                                detectFormat(incomingMeasurement.value),
+                            protected: false,
                             enabled: false
                         });
                     }
@@ -269,6 +327,72 @@
                 );
 
                 controls.appendChild(nameLabel);
+
+                const profileLabel = element(
+                    'label',
+                    'Measurement profile: '
+                );
+
+                const profileSelect = element('select');
+
+                for (const [value, label] of Object.entries(
+                    window.VSMMeasurementMapping.profiles
+                )) {
+                    const option = element('option', label);
+                    option.value = value;
+                    profileSelect.appendChild(option);
+                }
+
+                profileSelect.value = device.profile;
+
+                profileSelect.addEventListener('change', () => {
+                    device.profile = profileSelect.value;
+                    markDirty();
+                    render();
+
+                    status.textContent =
+                        'Profile changed. Apply suggested mappings to update unlocked measurements.';
+                });
+
+                profileLabel.appendChild(profileSelect);
+                controls.appendChild(profileLabel);
+
+                function getSuggestion(measurement) {
+                    return window.VSMMeasurementMapping.suggest(
+                        measurement.topic,
+                        device.profile
+                    );
+                }
+
+                const unlockButton = element(
+                    'button',
+                    'Unlock unselected mappings'
+                );
+
+                unlockButton.type = 'button';
+
+                unlockButton.addEventListener('click', () => {
+
+                    if (!window.confirm(
+                        'Unlock all unselected measurements? ' +
+                        'Selected measurements will remain protected. ' +
+                        'Review customised mappings before applying suggestions.'
+                    )) {
+                        return;
+                    }
+
+                    for (const measurement of device.measurements) {
+                        if (!measurement.enabled) {
+                            measurement.protected = false;
+                        }
+                    }
+
+                    markDirty();
+                    render();
+                });
+
+                controls.appendChild(unlockButton);
+
                 const suggestButton = element(
                     'button',
                     'Apply suggested mappings'
@@ -282,20 +406,13 @@
 
                     for (const measurement of device.measurements) {
 
-                        const suggestion =
-                            window.VSMMeasurementMapping.suggest(
-                                measurement.topic
-                            );
+                        if (measurement.protected) {
+                            continue;
+                        }
 
-                        const originalLabel =
-                            measurement.topic.split('/').pop();
+                        const suggestion = getSuggestion(measurement);
 
-                        if (
-                            measurement.enabled ||
-                            measurement.unit !== '' ||
-                            Number(measurement.scale) !== 1 ||
-                            measurement.label !== originalLabel
-                        ) {
+                        if (!suggestion.confident) {
                             continue;
                         }
 
@@ -303,19 +420,61 @@
                         measurement.unit = suggestion.unit;
                         measurement.scale = suggestion.scale;
 
+                        if (suggestion.format) {
+                            measurement.format = suggestion.format;
+                        }
+
                         count++;
                     }
 
-                    if (count > 0) {
-                        markDirty();
-                        render();
-                    }
+                    markDirty();
+                    render();
 
                     status.textContent = count +
-                        ' suggested mappings applied. Existing customised mappings retained.';
+                        ' suggested mappings applied. Protected mappings retained.';
                 });
 
                 controls.appendChild(suggestButton);
+
+                const recommendButton = element(
+                    'button',
+                    'Select recommended measurements'
+                );
+
+                recommendButton.type = 'button';
+
+                recommendButton.addEventListener('click', () => {
+
+                    let count = 0;
+
+                    for (const measurement of device.measurements) {
+
+                        const suggestion = getSuggestion(measurement);
+
+                        if (
+                            suggestion.recommended &&
+                            suggestion.confident &&
+                            !measurement.protected
+                        ) {
+                            measurement.label = suggestion.label;
+                            measurement.unit = suggestion.unit;
+                            measurement.scale = suggestion.scale;
+                            measurement.format = suggestion.format ||
+                                measurement.format;
+
+                            measurement.enabled = true;
+                            count++;
+                        }
+                    }
+
+                    markDirty();
+                    render();
+
+                    status.textContent = count +
+                        ' recommended measurements configured and selected.';
+                });
+
+                controls.appendChild(recommendButton);
 
                 card.appendChild(controls);
 
@@ -342,7 +501,8 @@
                     'Multiplier',
                     'Payload',
                     'Raw value',
-                    'Preview'
+                    'Preview',
+                    'Protect'
                 ]) {
                     header.appendChild(element('th', label));
                 }
@@ -370,11 +530,11 @@
 
                     const preview = element(
                         'span',
-                        previewValue(measurement)
+                        previewValue(measurement, device.profile)
                     );
 
                     function updatePreview() {
-                        preview.textContent = previewValue(measurement);
+                        preview.textContent = previewValue(measurement, device.profile);
                     }
 
                     cell(checkbox(
@@ -393,7 +553,8 @@
 
                     const suggestion =
                         window.VSMMeasurementMapping.suggest(
-                            measurement.topic
+                            measurement.topic,
+                            device.profile
                         );
 
                     if (suggestion.recommended) {
@@ -406,10 +567,26 @@
 
                     cell(topicCell);
 
+                    const protect = checkbox(
+                        measurement.protected,
+                        value => {
+                            measurement.protected = value;
+                        }
+                    );
+
+                    protect.title =
+                        'Protect this mapping from automatic changes';
+
+                    function protectMapping() {
+                        measurement.protected = true;
+                        protect.checked = true;
+                    }
+
                     cell(textInput(
                         measurement.label,
                         value => {
                             measurement.label = value;
+                            protectMapping();
                         }
                     ));
 
@@ -417,6 +594,7 @@
                         measurement.unit,
                         value => {
                             measurement.unit = value;
+                            protectMapping();
                             updatePreview();
                         },
                         20
@@ -430,6 +608,7 @@
 
                     scale.addEventListener('input', () => {
                         measurement.scale = scale.value;
+                            protectMapping();
                         updatePreview();
                         markDirty();
                     });
@@ -440,7 +619,9 @@
 
                     for (const [value, label] of [
                         ['numeric', 'Numeric'],
-                        ['json_value', 'JSON value']
+                        ['json_value', 'JSON value'],
+                        ['text', 'Text'],
+                        ['json_text', 'JSON text']
                     ]) {
                         const option = element('option', label);
                         option.value = value;
@@ -451,6 +632,7 @@
 
                     format.addEventListener('change', () => {
                         measurement.format = format.value;
+                            protectMapping();
                         updatePreview();
                         markDirty();
                     });
@@ -467,6 +649,7 @@
 
                     cell(rawValue);
                     cell(preview);
+                    cell(protect);
 
                     body.appendChild(row);
                 }
@@ -519,6 +702,17 @@
                 }
 
                 devices = data.devices;
+
+                for (const device of devices) {
+                    device.profile = device.profile ||
+                        window.VSMMeasurementMapping
+                            .defaultProfile(device.prefix);
+
+                    for (const measurement of device.measurements) {
+                        measurement.protected =
+                            measurement.protected ?? true;
+                    }
+                }
                 loaded = true;
                 dirty = false;
 
