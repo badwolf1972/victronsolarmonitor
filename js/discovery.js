@@ -68,73 +68,10 @@
                 return;
             }
 
-            for (const device of data.devices) {
-
-                const card = element(
-                    'details',
-                    undefined,
-                    'vsm-device'
-                );
-
-                const heading = element('summary');
-
-                heading.appendChild(element(
-                    'strong',
-                    device.type
-                ));
-
-                heading.appendChild(element(
-                    'span',
-                    device.measurementCount + ' topics',
-                    'vsm-device-count'
-                ));
-
-                card.appendChild(heading);
-
-                card.appendChild(element(
-                    'p',
-                    device.prefix,
-                    'vsm-device-prefix'
-                ));
-
-                card.appendChild(element(
-                    'p',
-                    'Source: ' + device.source,
-                    'vsm-help'
-                ));
-
-                const table = element('table');
-                const head = element('thead');
-                const header = element('tr');
-
-                header.appendChild(element('th', 'Topic'));
-                header.appendChild(element('th', 'Value'));
-
-                head.appendChild(header);
-                table.appendChild(head);
-
-                const body = element('tbody');
-
-                for (const measurement of device.measurements) {
-                    const row = element('tr');
-
-                    row.appendChild(element(
-                        'td',
-                        measurement.topic
-                    ));
-
-                    row.appendChild(element(
-                        'td',
-                        measurement.value
-                    ));
-
-                    body.appendChild(row);
-                }
-
-                table.appendChild(body);
-                card.appendChild(table);
-                results.appendChild(card);
-            }
+            results.appendChild(element(
+                'p',
+                'Discovered measurements are available in the device configuration below.'
+            ));
         }
 
         button.addEventListener('click', async () => {
@@ -183,6 +120,12 @@
 
                 if (data.success) {
                     render(data);
+
+                    document.dispatchEvent(
+                        new CustomEvent('vsm:discovery', {
+                            detail: data
+                        })
+                    );
                 }
 
             } catch (error) {

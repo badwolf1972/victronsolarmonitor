@@ -2,6 +2,8 @@
 style('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'discovery');
+script('victronsolarmonitor', 'measurement-mapping');
+script('victronsolarmonitor', 'devices');
 ?>
 
 <div id="vsm-admin" class="section">
@@ -126,4 +128,37 @@ grid_meter/#</textarea>
         </p>
 
     </section>
+
+    <section id="vsm-monitored-devices">
+
+        <h2>Device configuration</h2>
+
+        <p>Configure discovered devices and select the measurements you want
+           Victron Solar Monitor to record and display.</p>
+
+        <p>Configure friendly names, units and multipliers.
+           Previously saved devices are retained during
+           subsequent discovery scans.</p>
+
+        <div id="vsm-device-config"></div>
+
+        <div class="vsm-actions">
+            <button type="button" class="primary"
+                    id="vsm-save-devices" disabled>
+                Save device configuration
+            </button>
+        </div>
+
+        <p id="vsm-device-status"
+           role="status"
+           aria-live="polite"></p>
+
+        <p class="vsm-help">
+            The multiplier converts the raw MQTT value into
+            the desired measurement unit. Preview values
+            are based on the most recent discovery scan.
+        </p>
+
+    </section>
+
 </div>
