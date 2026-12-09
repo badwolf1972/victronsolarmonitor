@@ -58,10 +58,47 @@ class LiveCollector {
             }
         }
 
+        $configurationId = hash(
+            'sha256',
+            json_encode(
+                [$settings, $configured],
+                JSON_THROW_ON_ERROR
+            )
+        );
+
+        $expected = [];
+
+        foreach ($subscriptions as $topic => $mappings) {
+            foreach ($mappings as $mapping) {
+
+                $key = hash(
+                    'sha256',
+                    $mapping['prefix'] . "\\0" . $topic
+                );
+
+                $expected[$key] = [
+                    'device' => $mapping['prefix'],
+                    'topic' => $topic,
+                    'label' => $mapping['measurement']['label'],
+                    'profile' => $mapping['profile'],
+                    'value' => null,
+                    'type' => null,
+                    'unit' => $mapping['measurement']['unit'],
+                    'valid' => false,
+                    'error' => 'Awaiting MQTT data',
+                    'retained' => false,
+                    'receivedAt' => null,
+                ];
+            }
+        }
+
         if (!$subscriptions) {
             return [
                 'success' => true,
                 'message' => 'No measurements selected.',
+                'configurationId' => $configurationId,
+                'expected' => [],
+                'collectedAt' => time(),
                 'subscriptionCount' => 0,
                 'messageCount' => 0,
                 'readingCount' => 0,
@@ -168,6 +205,8 @@ class LiveCollector {
         return [
             'success' => true,
             'message' => 'MQTT collection completed.',
+            'configurationId' => $configurationId,
+            'expected' => array_values($expected),
             'duration' => $duration,
             'subscriptionCount' => count($subscriptions),
             'messageCount' => $messages,

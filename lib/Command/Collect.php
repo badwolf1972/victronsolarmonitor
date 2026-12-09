@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\VictronSolarMonitor\Command;
 
-use OCA\VictronSolarMonitor\Service\LiveCollector;
-use OCA\VictronSolarMonitor\Service\ReadingsCache;
+use OCA\VictronSolarMonitor\Service\CollectionCoordinator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -14,8 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class Collect extends Command {
 
     public function __construct(
-        private LiveCollector $collector,
-        private ReadingsCache $cache
+        private CollectionCoordinator $coordinator
     ) {
         parent::__construct();
     }
@@ -65,23 +63,17 @@ class Collect extends Command {
 
         try {
 
-            $collection = $this->collector->collect($duration);
+            $collection = $this->coordinator->collect($duration);
 
-            $this->cache->store($collection);
+            if (!empty($collection['busy'])) {
+                $output->writeln(
+                    '<comment>Another collection is already running.</comment>'
+                );
 
-            $cached = $this->cache->get();
-
-            if ($cached !== $collection) {
-                // JSON may change whole-number floats into integers.
-                if (
-                    json_encode($cached) !==
-                    json_encode($collection)
-                ) {
-                    throw new \RuntimeException(
-                        'Cache verification failed.'
-                    );
-                }
+                return 0;
             }
+
+            $cached = $collection;
 
             if ($input->getOption('json')) {
                 $output->writeln(
@@ -115,6 +107,11 @@ class Collect extends Command {
             $output->writeln(
                 'Measurements collected: ' .
                 $collection['readingCount']
+            );
+
+            $output->writeln(
+                'Measurements in cache: ' .
+                $cached['cachedReadingCount']
             );
 
             $output->writeln('');

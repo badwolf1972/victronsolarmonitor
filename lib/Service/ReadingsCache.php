@@ -26,11 +26,59 @@ class ReadingsCache {
             self::CACHE_PREFIX
         );
 
+        $previous = $this->get();
+        $merged = [];
+
+        foreach ($collection['expected'] as $reading) {
+            $merged[$this->readingKey($reading)] = $reading;
+        }
+
+        if (
+            isset($previous['configurationId']) &&
+            $previous['configurationId'] ===
+                $collection['configurationId']
+        ) {
+            foreach ($previous['readings'] as $reading) {
+
+                $key = $this->readingKey($reading);
+
+                if (isset($merged[$key])) {
+                    $merged[$key] = $reading;
+                }
+            }
+        }
+
+        foreach ($collection['readings'] as $reading) {
+
+            $key = $this->readingKey($reading);
+
+            if (isset($merged[$key])) {
+                $merged[$key] = $reading;
+            }
+        }
+
+        $collection['readings'] = array_values($merged);
+
+        $collection['cachedReadingCount'] = count($merged);
+
+        unset($collection['expected']);
+
+        $stored = json_encode(
+            $collection,
+            JSON_THROW_ON_ERROR
+        );
+
         $cache->set(
             self::CACHE_KEY,
-            json_encode($collection, JSON_THROW_ON_ERROR),
+            $stored,
             self::CACHE_TTL
         );
+
+        if ($cache->get(self::CACHE_KEY) !== $stored) {
+            throw new \RuntimeException(
+                'Readings cache verification failed.'
+            );
+        }
     }
 
     public function get(): array {
@@ -46,6 +94,7 @@ class ReadingsCache {
                 'success' => true,
                 'message' => 'No readings collected yet.',
                 'readingCount' => 0,
+                'cachedReadingCount' => 0,
                 'collectedAt' => null,
                 'readings' => [],
             ];
@@ -66,5 +115,13 @@ class ReadingsCache {
         );
 
         $cache->remove(self::CACHE_KEY);
+    }
+
+    private function readingKey(array $reading): string {
+
+        return hash(
+            'sha256',
+            $reading['device'] . "\0" . $reading['topic']
+        );
     }
 }

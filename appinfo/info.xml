@@ -37,6 +37,9 @@ require Home Assistant.
             <order>80</order>
         </navigation>
     </navigations>
+    <background-jobs>
+        <job>OCA\VictronSolarMonitor\BackgroundJob\CollectReadings</job>
+    </background-jobs>
     <commands>
         <command>OCA\VictronSolarMonitor\Command\Collect</command>
     </commands>
