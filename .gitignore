@@ -1,0 +1,8 @@
+/vendor/
+/node_modules/
+*.log
+*.bak
+*.tar.gz
+*.zip
+.env
+.DS_Store

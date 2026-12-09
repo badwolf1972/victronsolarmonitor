@@ -1,0 +1,17 @@
+{
+    "name": "badwolf1972/victronsolarmonitor",
+    "description": "Victron Solar Monitor for Nextcloud",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "php": ">=8.2",
+        "php-mqtt/client": "^2.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

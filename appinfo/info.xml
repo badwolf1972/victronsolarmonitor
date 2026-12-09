@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<info>
+    <id>victronsolarmonitor</id>
+    <name>Victron Solar Monitor</name>
+    <summary>Monitor solar generation, batteries and energy consumption</summary>
+    <description><![CDATA[
+Victron Solar Monitor provides live and historical monitoring
+of solar energy systems through configurable MQTT connections.
+
+Planned features include:
+
+- Live solar generation monitoring
+- Multiple battery banks and SmartShunts
+- MPPT solar charge controllers
+- Energy meters and inverters
+- Configurable MQTT brokers
+- Historical graphs and energy reports
+- Custom MQTT topic and JSON payload mapping
+
+An independent, read-only monitoring application that does not
+require Home Assistant.
+    ]]></description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author>badwolf1972</author>
+    <namespace>VictronSolarMonitor</namespace>
+    <category>tools</category>
+    <dependencies>
+        <php min-version="8.2"/>
+        <nextcloud min-version="35" max-version="35"/>
+    </dependencies>
+    <navigations>
+        <navigation>
+            <name>Victron Solar Monitor</name>
+            <route>victronsolarmonitor.page.index</route>
+            <icon>app.svg</icon>
+            <order>80</order>
+        </navigation>
+    </navigations>
+</info>
