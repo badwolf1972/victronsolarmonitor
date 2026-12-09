@@ -1,0 +1,60 @@
+#vsm-admin {
+    max-width: 850px;
+}
+
+#vsm-mqtt-form {
+    margin-top: 24px;
+    max-width: 600px;
+}
+
+.vsm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.vsm-field label {
+    font-weight: 600;
+}
+
+.vsm-field input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 40px;
+}
+
+#vsm-port {
+    max-width: 150px;
+}
+
+.vsm-field p,
+.vsm-check p,
+.vsm-help {
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+}
+
+.vsm-check {
+    margin-bottom: 20px;
+}
+
+.vsm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+#vsm-result {
+    padding: 12px 0;
+    font-weight: 600;
+}
+
+#vsm-result.success {
+    color: var(--color-success-text, #2d9960);
+}
+
+#vsm-result.error {
+    color: var(--color-error-text, #d95050);
+}

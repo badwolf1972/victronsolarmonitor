@@ -37,4 +37,8 @@ require Home Assistant.
             <order>80</order>
         </navigation>
     </navigations>
+    <settings>
+        <admin>OCA\VictronSolarMonitor\Settings\Admin</admin>
+        <admin-section>OCA\VictronSolarMonitor\Settings\AdminSection</admin-section>
+    </settings>
 </info>
