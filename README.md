@@ -1,5 +1,7 @@
 # Victron Solar Monitor
 
+![Victron Solar Monitor](img/promo.png)
+
 An independent, read-only solar energy and battery monitoring
 application for Nextcloud.
 
