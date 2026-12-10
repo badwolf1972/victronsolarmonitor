@@ -232,8 +232,31 @@
 
             const key = measurementKey(device, measurement);
 
+            const veDirect = [
+                'vedirect_raw',
+                'vedirect_converted'
+            ].includes(device.profile);
+
             if (
-                ['ttg', 'timetogo'].includes(key) &&
+                measurementGroup(device, measurement) === 'lifetime' &&
+                measurement.unit === 'kWh' &&
+                typeof measurement.value === 'number' &&
+                Number.isFinite(measurement.value)
+            ) {
+                displayValue = measurement.value.toLocaleString(
+                    undefined,
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                );
+            }
+
+            if (
+                (
+                    ['ttg', 'timetogo'].includes(key) ||
+                    (veDirect && key === 'h9')
+                ) &&
                 typeof measurement.value === 'number' &&
                 Number.isFinite(measurement.value) &&
                 measurement.value >= 0 &&
@@ -351,6 +374,29 @@
                     keys: ['ttg', 'timetogo'],
                     unit: ['min', 'h'],
                     label: 'Battery time remaining'
+                },
+                {
+                    keys: [
+                        'power',
+                        'power_w',
+                        'grid_power_w',
+                        'ac/power'
+                    ],
+                    unit: 'W',
+                    label: 'Grid power',
+                    deviceType: 'grid meter'
+                },
+                {
+                    keys: ['power_in_watts'],
+                    unit: 'W',
+                    label: 'Battery charging power',
+                    deviceType: 'battery monitor'
+                },
+                {
+                    keys: ['power_out_watts'],
+                    unit: 'W',
+                    label: 'Battery discharging power',
+                    deviceType: 'battery monitor'
                 }
             ];
 
@@ -358,6 +404,14 @@
                 const matches = [];
 
                 for (const device of data.devices) {
+                    if (
+                        metric.deviceType &&
+                        String(device.type || '').trim().toLowerCase() !==
+                            metric.deviceType
+                    ) {
+                        continue;
+                    }
+
                     const units = Array.isArray(metric.unit)
                         ? metric.unit
                         : [metric.unit];

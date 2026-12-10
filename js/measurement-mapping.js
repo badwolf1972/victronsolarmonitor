@@ -29,6 +29,15 @@
         grid_power_w: ['Grid power', 'W', 1, true]
     };
 
+    const gridMappings = {
+        power: ['Grid power', 'W', 1, true],
+        voltage: ['Grid voltage', 'V', 1, true],
+        current: ['Grid current', 'A', 1, true],
+        frequency: ['Grid frequency', 'Hz', 1, true],
+        apparent_power: ['Apparent power', 'VA', 1, false],
+        power_factor: ['Power factor', '', 1, false]
+    };
+
     const venusMappings = {
         'Dc/0/Voltage': ['DC voltage', 'V', 1, true],
         'Dc/0/Current': ['DC current', 'A', 1, true],
@@ -156,6 +165,18 @@
         const key = parts[parts.length - 1].toLowerCase();
 
         let mapping = null;
+
+        const grid = parts.slice(0, -1).some(part =>
+            /^(grid|grid_meter|gridmeter|grid-meter)$/i.test(part)
+        );
+
+        if (
+            profile === 'generic' &&
+            grid &&
+            Object.hasOwn(gridMappings, key)
+        ) {
+            mapping = gridMappings[key];
+        }
 
         if (profile === 'venus' && parts[0] === 'N' && parts.length >= 5) {
             mapping = venusMappings[parts.slice(4).join('/')];
