@@ -75,8 +75,8 @@ configuration without reviewing your server requirements.
 
 1. Open the Victron Solar Monitor administration page.
 2. Enter the MQTT broker connection details.
-3. Test the connection.
-4. Save the broker configuration.
+3. Save the broker configuration.
+4. Test the connection.
 5. Discover available MQTT devices.
 6. Configure and enable the required measurements.
 7. Save the monitored device configuration.

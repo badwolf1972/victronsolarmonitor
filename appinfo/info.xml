@@ -47,6 +47,9 @@ This application is not affiliated with Victron Energy.
     <author>Martin Cooper</author>
     <namespace>VictronSolarMonitor</namespace>
     <category>tools</category>
+    <website>https://github.com/badwolf1972/victronsolarmonitor</website>
+    <bugs>https://github.com/badwolf1972/victronsolarmonitor/issues</bugs>
+    <repository type="git">https://github.com/badwolf1972/victronsolarmonitor.git</repository>
     <dependencies>
         <php min-version="8.2"/>
         <nextcloud min-version="35" max-version="35"/>

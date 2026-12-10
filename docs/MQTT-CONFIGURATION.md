@@ -20,7 +20,7 @@ Common MQTT ports are:
 
 Actual port numbers depend on your broker configuration.
 
-Use the Test connection button before saving the settings.
+Save the broker settings before using the Test connection button.
 
 Broker passwords are stored using Nextcloud's encryption
 service and are not returned to the browser.
