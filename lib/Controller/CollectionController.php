@@ -92,6 +92,24 @@ class CollectionController extends Controller {
                 ], Http::STATUS_BAD_REQUEST);
             }
 
+            if (
+                $mode === 'realtime' &&
+                $this->coordinator->getMode() !== 'realtime'
+            ) {
+                $collector = $this->heartbeat->get();
+
+                if (
+                    ($collector['running'] ?? false) !== true ||
+                    ($collector['state'] ?? 'unknown') === 'delayed'
+                ) {
+                    return new DataResponse([
+                        'success' => false,
+                        'message' =>
+                            'Start the real-time collector service before enabling real-time collection.',
+                    ], Http::STATUS_BAD_REQUEST);
+                }
+            }
+
             $this->config->setAppValue(
                 self::APP_ID,
                 'collection_mode',

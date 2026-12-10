@@ -83,12 +83,22 @@ configuration without reviewing your server requirements.
 8. Select the preferred collection mode.
 9. Open the monitoring dashboard.
 
-Standard collection uses Nextcloud background jobs.
+Standard collection automatically updates measurements
+approximately every five minutes when Nextcloud uses its
+recommended cron schedule. No additional collector service
+is required.
 
-Real-time collection requires an additional persistent
+Real-time collection updates measurements approximately
+every five seconds and requires the optional persistent
 collector service.
 
-See REALTIME-COLLECTOR.md for instructions.
+The application includes systemd installation and removal
+scripts in the scripts directory.
+
+Real-time selection is unavailable until a running collector
+is detected, unless real-time mode is already selected.
+
+See [REALTIME-COLLECTOR.md](REALTIME-COLLECTOR.md) for instructions.
 
 ## Updating
 

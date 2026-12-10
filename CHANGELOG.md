@@ -15,6 +15,10 @@
 - Installation and configuration documentation.
 - Real-time collector installation guide.
 - Troubleshooting documentation.
+- Automatic systemd collector installation script.
+- Safe collector removal script.
+- Automatic real-time collector availability detection.
+- Server-side validation of collector availability.
 
 ### Improved
 
@@ -24,6 +28,11 @@
 - Collector status reporting during interruptions.
 - Lifetime energy display formatting.
 - Battery time since full charge formatting.
+- Clearer collection mode descriptions.
+- Disabled real-time selection when the collector is unavailable.
+- Preservation of saved collection mode during service outages.
+- Improved collector installation and removal documentation.
+- Persistent systemd restart attempts during temporary startup failures.
 
 ### Tested
 
@@ -36,6 +45,13 @@
 - Automatic process crash recovery.
 - MQTT connection failure and recovery.
 - Unexpected MQTT connection loss and recovery.
+- All 47 measurement conversion tests.
+- Clean application installation from a GitHub release.
+- Automatic standard collection without a persistent collector.
+- Collector installation and removal scripts.
+- Collection mode preservation during service interruptions.
+- Switching from standby to real-time without restarting the collector.
+- Full server reboot and automatic collection recovery.
 
 ## 0.2.0
 

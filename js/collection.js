@@ -28,6 +28,7 @@
         let savedMode = null;
         let supported = false;
         let heartbeatSupported = false;
+        let collectorReady = false;
         let busy = false;
         let refreshing = false;
         let statusAvailable = false;
@@ -54,6 +55,11 @@
                 : 'error';
         }
 
+        function canSelectRealtime() {
+            return savedMode === 'realtime' ||
+                (heartbeatSupported && collectorReady);
+        }
+
         function updateControls() {
 
             radios.forEach(radio => {
@@ -64,7 +70,7 @@
                     !supported ||
                     (
                         radio.value === 'realtime' &&
-                        !heartbeatSupported
+                        !canSelectRealtime()
                     );
             });
 
@@ -79,7 +85,7 @@
                 selected === savedMode ||
                 (
                     selected === 'realtime' &&
-                    !heartbeatSupported
+                    !canSelectRealtime()
                 );
         }
 
@@ -188,6 +194,20 @@
             }
 
             const collector = data.collector || {};
+
+            collectorReady =
+                collector.running === true &&
+                collector.state !== 'delayed';
+
+            if (
+                savedMode === 'standard' &&
+                selectedMode() === 'realtime' &&
+                !canSelectRealtime()
+            ) {
+                radios.forEach(radio => {
+                    radio.checked = radio.value === savedMode;
+                });
+            }
             const stats = collector.statistics || {};
 
             setText(
@@ -281,8 +301,9 @@
                     setBadge('Standard mode');
 
                     notice =
-                        'The real-time collector is not ' +
-                        'required in standard mode.';
+                        'Standard collection runs approximately every 5 minutes. ' +
+                        'Install and start the optional collector service ' +
+                        'to enable real-time collection.';
 
                 } else {
 
@@ -294,8 +315,9 @@
                     );
 
                     notice =
-                        'Check that the real-time collector ' +
-                        'service is installed and running.';
+                        'Waiting for the real-time collector service. ' +
+                        'Your saved collection mode has been preserved. ' +
+                        'Collection will resume when the service recovers.';
                 }
 
             } else {
@@ -452,6 +474,7 @@
             } catch (error) {
 
                 statusAvailable = false;
+                collectorReady = false;
 
                 setBadge(
                     'Status unavailable',
@@ -516,7 +539,7 @@
                 mode === savedMode ||
                 (
                     mode === 'realtime' &&
-                    !heartbeatSupported
+                    !canSelectRealtime()
                 )
             ) {
                 return;

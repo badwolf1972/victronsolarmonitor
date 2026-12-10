@@ -4,8 +4,8 @@ Victron Solar Monitor supports two collection modes.
 
 ## Standard mode
 
-Measurements are collected periodically through Nextcloud
-background jobs.
+Measurements are collected automatically approximately every
+five minutes when Nextcloud uses its recommended cron schedule.
 
 A separate persistent collector service is not required.
 
@@ -40,7 +40,34 @@ web server account.
 
 Only one persistent collector instance should be running.
 
-## Systemd installation
+## Automatic systemd installation
+
+The application includes an installer for Linux servers
+using systemd.
+
+Run the following command from the installed application
+directory:
+
+    sudo bash scripts/install-collector.sh /var/www/nextcloud /usr/bin/php8.4 www-data
+
+Adjust the three arguments to match your server:
+
+- Nextcloud installation directory
+- PHP CLI executable
+- Nextcloud web server account
+
+The installer validates the environment, creates the service,
+enables automatic startup at boot and starts the collector.
+
+Existing service configurations are not overwritten.
+
+Once the collector is detected, the Real-time collection
+option becomes available automatically in the administration
+interface.
+
+Select Real-time collection and save the settings.
+
+## Manual systemd installation
 
 The following example assumes:
 
@@ -60,6 +87,7 @@ With the following contents:
     Description=Nextcloud Victron Solar Monitor MQTT Collector
     After=network-online.target
     Wants=network-online.target
+    StartLimitIntervalSec=0
 
     [Service]
     Type=simple
@@ -139,6 +167,15 @@ duplicate collectors and overlapping collection operations.
 When managed by systemd, the collector can automatically
 restart following unexpected process termination.
 
+The saved collection mode is preserved during server reboots,
+MQTT outages and temporary collector failures.
+
+The application does not automatically fall back to standard
+collection when the real-time collector is unavailable.
+
+Real-time collection resumes automatically when the collector
+and its required services recover.
+
 ## Switching collection modes
 
 Collection modes can be changed through the administration
@@ -154,6 +191,19 @@ resumes operation without requiring a service restart.
 
 Switch the application to standard mode before removing
 the persistent collector service.
+
+From the installed application directory, run:
+
+    sudo bash scripts/uninstall-collector.sh /var/www/nextcloud /usr/bin/php8.4 www-data
+
+Use the same arguments supplied to the installer.
+
+The removal script refuses to remove the collector while
+real-time collection is selected.
+
+MQTT settings and monitored device configurations are preserved.
+
+Alternatively, the service can be removed manually:
 
     sudo systemctl disable --now victronsolarmonitor.service
     sudo rm /etc/systemd/system/victronsolarmonitor.service

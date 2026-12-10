@@ -29,6 +29,8 @@ Home Assistant is not required.
 - Automatic measurement freshness indicators
 - Standard background collection
 - Optional persistent real-time collection
+- Automatic collector availability detection
+- Systemd collector installation and removal scripts
 - Automatic MQTT reconnection
 - Collector heartbeat and health monitoring
 - Duplicate and overlapping collection prevention
@@ -38,11 +40,11 @@ Home Assistant is not required.
 
 ### Standard mode
 
-Measurements are collected periodically using Nextcloud
-background jobs.
+Measurements are collected automatically approximately
+every five minutes when Nextcloud uses its recommended
+cron schedule.
 
-A correctly configured Nextcloud cron installation is
-recommended.
+No additional collector service is required.
 
 ### Real-time mode
 
@@ -55,6 +57,18 @@ progressive retry delays and heartbeat monitoring.
 
 Real-time collection requires a separately configured
 background service.
+
+Installation and removal scripts are included for Linux
+servers using systemd.
+
+The administration interface automatically detects a running
+collector and enables real-time selection when available.
+
+The saved collection mode is preserved during server reboots
+and temporary collector outages.
+
+See the real-time collector documentation for installation
+instructions.
 
 ## Requirements
 

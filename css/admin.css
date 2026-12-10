@@ -489,3 +489,16 @@
 #vsm-collector-notice:empty {
     display: none;
 }
+
+/* Disabled collection mode options */
+#vsm-collection .vsm-collection-option:has(input:disabled) {
+    opacity: 0.55;
+}
+
+#vsm-collection .vsm-collection-option:has(input:disabled) label {
+    cursor: not-allowed;
+}
+
+#vsm-collection .vsm-collection-option input:disabled {
+    cursor: not-allowed;
+}

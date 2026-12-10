@@ -108,8 +108,9 @@ script('victronsolarmonitor', 'devices');
                     <strong>Standard collection</strong>
                 </label>
 
-                <p>Collect measurements periodically using
-                    Nextcloud background jobs.</p>
+                <p>Automatically collect measurements approximately
+                    every five minutes using Nextcloud background jobs.
+                    No additional collector service is required.</p>
 
             </div>
 
@@ -124,7 +125,8 @@ script('victronsolarmonitor', 'devices');
                 </label>
 
                 <p>Continuous MQTT monitoring with dashboard
-                    updates approximately every five seconds.</p>
+                    updates approximately every five seconds.
+                    Requires the optional real-time collector service.</p>
 
             </div>
 
@@ -187,10 +189,14 @@ script('victronsolarmonitor', 'devices');
         </div>
 
         <p class="vsm-help">
-            Real-time collection requires a separate collector
-            service running on your Nextcloud server.
-            Changing the collection mode does not install
-            or start this service.
+            Real-time collection becomes available automatically
+            when a running collector is detected.
+            Your saved collection mode is preserved during server
+            restarts and temporary collector outages.
+            <a href="https://github.com/badwolf1972/victronsolarmonitor/blob/main/docs/REALTIME-COLLECTOR.md"
+               target="_blank" rel="noopener noreferrer">
+                Collector installation instructions
+            </a>.
         </p>
 
     </section>
