@@ -358,3 +358,134 @@
     color: var(--color-text-maxcontrast);
     overflow-wrap: anywhere;
 }
+
+/* Collection settings and collector health */
+
+#vsm-collection {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+#vsm-collection .vsm-collection-option {
+    margin: 16px 0;
+}
+
+#vsm-collection .vsm-collection-option label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+#vsm-collection .vsm-collection-option p {
+    margin: 5px 0 0 28px;
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-collector-panel {
+    max-width: 650px;
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large, 12px);
+    background: var(--color-background-hover);
+}
+
+.vsm-collector-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.vsm-collector-heading h3 {
+    margin: 0;
+}
+
+.vsm-collector-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-weight: 600;
+    background: var(--color-background-dark);
+    color: var(--color-main-text);
+}
+
+.vsm-collector-badge.vsm-healthy {
+    color: var(--color-success-text, #2d8a40);
+    border: 1px solid var(--color-success);
+}
+
+.vsm-collector-badge.vsm-warning {
+    color: var(--color-warning-text, #a66b00);
+    border: 1px solid var(--color-warning);
+}
+
+.vsm-collector-badge.vsm-unhealthy {
+    color: var(--color-error-text, #c62828);
+    border: 1px solid var(--color-error);
+}
+
+.vsm-collector-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    margin: 0;
+}
+
+.vsm-collector-details dt,
+.vsm-collector-details dd {
+    padding: 9px 0;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.vsm-collector-details dt {
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-collector-details dd {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+#vsm-collector-notice {
+    margin-top: 14px;
+}
+
+@media (max-width: 500px) {
+    .vsm-collector-details {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 8px;
+        font-size: 13px;
+    }
+
+    .vsm-collector-panel {
+        padding: 12px;
+    }
+}
+
+/* Collector status alignment refinements */
+
+#vsm-collection .vsm-collector-details dt {
+    text-align: left;
+    justify-self: stretch;
+    width: auto;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+#vsm-collection .vsm-collector-details dd {
+    text-align: right;
+    justify-self: stretch;
+    width: auto;
+    margin-right: 0;
+}
+
+#vsm-collector-notice:empty {
+    display: none;
+}

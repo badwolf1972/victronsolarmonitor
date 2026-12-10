@@ -1,6 +1,7 @@
 <?php
 style('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'admin');
+script('victronsolarmonitor', 'collection');
 script('victronsolarmonitor', 'discovery');
 script('victronsolarmonitor', 'measurement-mapping');
 script('victronsolarmonitor', 'devices');
@@ -87,6 +88,112 @@ script('victronsolarmonitor', 'devices');
         </p>
 
     </form>
+
+    <section id="vsm-collection">
+
+        <h2>Collection settings</h2>
+
+        <p>Choose how Victron Solar Monitor collects
+            measurements from your MQTT broker.</p>
+
+        <form id="vsm-collection-form">
+
+            <div class="vsm-collection-option">
+
+                <label>
+                    <input type="radio"
+                           name="vsm-collection-mode"
+                           value="standard" disabled>
+
+                    <strong>Standard collection</strong>
+                </label>
+
+                <p>Collect measurements periodically using
+                    Nextcloud background jobs.</p>
+
+            </div>
+
+            <div class="vsm-collection-option">
+
+                <label>
+                    <input type="radio"
+                           name="vsm-collection-mode"
+                           value="realtime" disabled>
+
+                    <strong>Real-time collection</strong>
+                </label>
+
+                <p>Continuous MQTT monitoring with dashboard
+                    updates approximately every five seconds.</p>
+
+            </div>
+
+            <div class="vsm-actions">
+
+                <button type="submit" class="primary"
+                        id="vsm-save-collection" disabled>
+                    Save collection settings
+                </button>
+
+            </div>
+
+            <p id="vsm-collection-result"
+               role="status"
+               aria-live="polite"></p>
+
+        </form>
+
+        <div class="vsm-collector-panel">
+
+            <div class="vsm-collector-heading">
+
+                <h3>Collector status</h3>
+
+                <span id="vsm-collector-state"
+                      class="vsm-collector-badge">
+                    Checking...
+                </span>
+
+            </div>
+
+            <dl class="vsm-collector-details">
+
+                <dt>Collection mode</dt>
+                <dd id="vsm-collector-mode">--</dd>
+
+                <dt>MQTT connection</dt>
+                <dd id="vsm-collector-connection">--</dd>
+
+                <dt>Renewable locking</dt>
+                <dd id="vsm-collector-locking">--</dd>
+
+                <dt>Last heartbeat</dt>
+                <dd id="vsm-collector-heartbeat">--</dd>
+
+                <dt>Active subscriptions</dt>
+                <dd id="vsm-collector-subscriptions">--</dd>
+
+                <dt>Measurements received</dt>
+                <dd id="vsm-collector-measurements">--</dd>
+
+                <dt>Messages in latest snapshot</dt>
+                <dd id="vsm-collector-messages">--</dd>
+
+            </dl>
+
+            <p id="vsm-collector-notice"
+               class="vsm-help"></p>
+
+        </div>
+
+        <p class="vsm-help">
+            Real-time collection requires a separate collector
+            service running on your Nextcloud server.
+            Changing the collection mode does not install
+            or start this service.
+        </p>
+
+    </section>
 
     <section id="vsm-discovery">
 
