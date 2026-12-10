@@ -10,6 +10,52 @@ use OCA\VictronSolarMonitor\Service\MeasurementConverter;
 $converter = new MeasurementConverter();
 
 $tests = [
+    ['Solar generation', '8', 'ppv', 'numeric',
+        'W', 1, 'vedirect_converted', 8.0],
+
+    ['Night-time solar generation', '0', 'ppv', 'numeric',
+        'W', 1, 'vedirect_converted', 0.0],
+
+    ['Converted panel voltage', '30.58', 'vpv', 'numeric',
+        'V', 1, 'vedirect_converted', 30.58],
+
+    ['Raw panel voltage', '30580', 'vpv', 'numeric',
+        'V', 0.001, 'vedirect_raw', 30.58],
+
+    ['Bulk charging', '3', 'cs', 'numeric',
+        '', 1, 'vedirect_converted', 'Bulk'],
+
+    ['Absorption charging', '4', 'cs', 'numeric',
+        '', 1, 'vedirect_converted', 'Absorption'],
+
+    ['Float charging', '5', 'cs', 'numeric',
+        '', 1, 'vedirect_converted', 'Float'],
+
+    ['Charger off', '0', 'cs', 'numeric',
+        '', 1, 'vedirect_raw', 'Off'],
+
+    ['MPPT active', '2', 'mppt', 'numeric',
+        '', 1, 'vedirect_converted', 'MPPT active'],
+
+    ['No charger errors', '0', 'err', 'numeric',
+        '', 1, 'vedirect_converted', 'No errors'],
+
+    ['Charger error code', '17', 'err', 'numeric',
+        '', 1, 'vedirect_converted', 'Error code 17'],
+
+    ['Unknown charging state', '99', 'cs', 'numeric',
+        '', 1, 'vedirect_converted', 'Unknown code 99'],
+
+    ['Invalid charging state', '3.5', 'cs', 'numeric',
+        '', 1, 'vedirect_converted', null],
+
+    ['Lifetime solar yield', '106314', 'h19', 'numeric',
+        'kWh', 0.01, 'vedirect_converted', 1063.14],
+
+    ['Daily solar yield', '13', 'h20', 'numeric',
+        'kWh', 0.01, 'vedirect_converted', 0.13],
+
+
     ['Converted voltage', '26.036', 'v', 'numeric',
         'V', 1, 'vedirect_converted', 26.036],
 

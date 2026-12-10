@@ -180,6 +180,30 @@
                 return 'Invalid SOC';
             }
 
+
+            // Match the PHP VE.Direct status decoder.
+            if (
+                veDirect &&
+                ['cs', 'mppt', 'err'].includes(key) &&
+                !measurement.unit &&
+                Number(measurement.scale) === 1
+            ) {
+                if (
+                    !Number.isInteger(result) ||
+                    result < 0 ||
+                    result > 65535
+                ) {
+                    return 'Invalid status code';
+                }
+
+                const states = {"cs": {"0": "Off", "2": "Fault", "3": "Bulk", "4": "Absorption", "5": "Float", "6": "Storage", "7": "Equalisation", "9": "Inverting", "11": "Power supply", "245": "Starting up", "246": "Repeated absorption", "247": "Auto equalisation", "248": "BatterySafe", "252": "External control"}, "mppt": {"0": "Off", "1": "Voltage or current limited", "2": "MPPT active"}, "err": {"0": "No errors"}};
+
+                return states[key][result] ??
+                    (key === 'err'
+                        ? 'Error code ' + result
+                        : 'Unknown code ' + result);
+            }
+
             return Number(result.toFixed(6)) +
                 (measurement.unit ? ' ' + measurement.unit : '');
         }

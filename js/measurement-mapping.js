@@ -131,6 +131,21 @@
         err: ['Error code', '', 1, false]
     };
 
+    const solarMappings = {
+        i: ['Charging current', 'A', 0.001, true],
+        vpv: ['Solar panel voltage', 'V', 0.001, true],
+        ppv: ['Solar generation', 'W', 1, true],
+        cs: ['Charging state', '', 1, true],
+        mppt: ['MPPT status', '', 1, true],
+        err: ['Charger error', '', 1, true],
+        load: ['Load output', '', 1, true, 'text'],
+        h19: ['Lifetime solar yield', 'kWh', 0.01, true],
+        h20: ["Today's solar yield", 'kWh', 0.01, true],
+        h21: ["Today's maximum power", 'W', 1, true],
+        h22: ["Yesterday's solar yield", 'kWh', 0.01, true],
+        h23: ["Yesterday's maximum power", 'W', 1, true]
+    };
+
     function defaultProfile(prefix) {
         return prefix.startsWith('N/') ? 'venus' : 'generic';
     }
@@ -174,18 +189,34 @@
                     mapping[2] = 1;
                 }
 
-                // The converted bridge profile is based on the
-                // verified SmartShunt fields. PV scaling remains
-                // bridge-specific and must be configured manually.
                 if (
                     profile === 'vedirect_converted' &&
                     key === 'vpv'
                 ) {
-                    mapping = null;
+                    mapping[2] = 1;
                 }
             }
         }
 
+
+        const solar = /solar|mppt|solarcharger/i.test(
+            parts.slice(0, -1).join('/')
+        );
+
+        if (
+            solar &&
+            ['vedirect_raw', 'vedirect_converted'].includes(profile) &&
+            Object.hasOwn(solarMappings, key)
+        ) {
+            mapping = [...solarMappings[key]];
+
+            if (
+                profile === 'vedirect_converted' &&
+                ['i', 'vpv'].includes(key)
+            ) {
+                mapping[2] = 1;
+            }
+        }
 
         if (Array.isArray(mapping)) {
             return {

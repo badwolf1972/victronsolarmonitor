@@ -129,6 +129,62 @@ class MeasurementConverter {
             return $this->invalid('Invalid SOC');
         }
 
+
+        // Decode VE.Direct status fields.
+        if (
+            $veDirect &&
+            in_array($key, ['cs', 'mppt', 'err'], true) &&
+            $unit === '' &&
+            (float) $scale === 1.0
+        ) {
+            if (
+                $result < 0 ||
+                $result > 65535 ||
+                floor($result) !== $result
+            ) {
+                return $this->invalid('Invalid status code');
+            }
+
+            $states = [
+                'cs' => [
+                    0 => 'Off',
+                    2 => 'Fault',
+                    3 => 'Bulk',
+                    4 => 'Absorption',
+                    5 => 'Float',
+                    6 => 'Storage',
+                    7 => 'Equalisation',
+                    9 => 'Inverting',
+                    11 => 'Power supply',
+                    245 => 'Starting up',
+                    246 => 'Repeated absorption',
+                    247 => 'Auto equalisation',
+                    248 => 'BatterySafe',
+                    252 => 'External control',
+                ],
+                'mppt' => [
+                    0 => 'Off',
+                    1 => 'Voltage or current limited',
+                    2 => 'MPPT active',
+                ],
+                'err' => [
+                    0 => 'No errors',
+                ],
+            ];
+            $code = (int) $result;
+
+            return [
+                'valid' => true,
+                'value' => $states[$key][$code] ??
+                    ($key === 'err'
+                        ? 'Error code ' . $code
+                        : 'Unknown code ' . $code),
+                'type' => 'text',
+                'unit' => '',
+                'error' => null,
+            ];
+        }
+
         return [
             'valid' => true,
             'value' => $result,
