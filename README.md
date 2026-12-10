@@ -72,6 +72,16 @@ and temporary collector outages.
 See the real-time collector documentation for installation
 instructions.
 
+## User permissions
+
+Authenticated users with access to the application can view
+the shared energy monitoring dashboard.
+
+MQTT configuration, device discovery, measurement configuration
+and collection mode management are restricted to administrators.
+
+Unauthenticated visitors cannot access monitoring data.
+
 ## Requirements
 
 - Nextcloud 35

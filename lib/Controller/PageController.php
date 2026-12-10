@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\VictronSolarMonitor\Controller;
 
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\IRequest;
@@ -19,6 +20,7 @@ class PageController extends Controller {
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
     public function index(): TemplateResponse {
         return new TemplateResponse(
             'victronsolarmonitor',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\VictronSolarMonitor\Controller;
 
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IConfig;
@@ -25,6 +26,7 @@ class DashboardController extends Controller {
         parent::__construct($appName, $request);
     }
 
+    #[NoAdminRequired]
     public function index(): DataResponse {
 
         try {

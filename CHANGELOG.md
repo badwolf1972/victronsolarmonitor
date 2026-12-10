@@ -22,6 +22,9 @@
 
 ### Improved
 
+- Dashboard access for authenticated non-administrator users.
+- Administrator-only protection for configuration and management APIs.
+
 - Automatic recovery following collector process failure.
 - Coordination between collection modes.
 - MQTT connection failure handling.
