@@ -67,7 +67,10 @@ class Collect extends Command {
 
             if (!empty($collection['busy'])) {
                 $output->writeln(
-                    '<comment>Another collection is already running.</comment>'
+                    '<comment>' .
+                    ($collection['message'] ??
+                        'Collection is currently unavailable.') .
+                    '</comment>'
                 );
 
                 return 0;

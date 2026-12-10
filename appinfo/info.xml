@@ -43,6 +43,7 @@ require Home Assistant.
     <commands>
         <command>OCA\VictronSolarMonitor\Command\Collect</command>
         <command>OCA\VictronSolarMonitor\Command\Stream</command>
+        <command>OCA\VictronSolarMonitor\Command\Status</command>
     </commands>
     <settings>
         <admin>OCA\VictronSolarMonitor\Settings\Admin</admin>

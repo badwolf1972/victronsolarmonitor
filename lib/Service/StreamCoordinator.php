@@ -6,18 +6,14 @@ namespace OCA\VictronSolarMonitor\Service;
 
 use OCP\IAppConfig;
 use OCP\IConfig;
-use OCP\ICacheFactory;
 
 class StreamCoordinator {
 
     private const APP_ID = 'victronsolarmonitor';
-    private const LOCK_PREFIX = 'victronsolarmonitor_collection';
-    private const LOCK_KEY = 'collector';
-    private const LOCK_TTL = 300;
     private const SESSION_DURATION = 120;
 
     public function __construct(
-        private ICacheFactory $cacheFactory,
+        private CollectionLock $lock,
         private IAppConfig $appConfig,
         private IConfig $config,
         private BrokerConfig $broker,
@@ -54,24 +50,17 @@ class StreamCoordinator {
 
     public function stream(
         callable $shouldContinue,
-        callable $onSnapshot
+        callable $onSnapshot,
+        ?callable $onConnectionState = null
     ): string {
 
         if ($this->getMode() !== 'realtime') {
             return 'disabled';
         }
 
-        $locking = $this->cacheFactory->createLocking(
-            self::LOCK_PREFIX
-        );
+        $token = $this->lock->acquire();
 
-        $token = bin2hex(random_bytes(16));
-
-        if (!$locking->add(
-            self::LOCK_KEY,
-            $token,
-            self::LOCK_TTL
-        )) {
+        if ($token === null) {
             return 'busy';
         }
 
@@ -79,13 +68,16 @@ class StreamCoordinator {
 
         try {
 
+            if ($this->getMode() !== 'realtime') {
+                return 'disabled';
+            }
+
             $configurationId = $this->configurationId();
             $nextCheck = microtime(true) + 5;
 
             $active = function () use (
                 $shouldContinue,
                 $configurationId,
-                $locking,
                 $token,
                 $deadline,
                 &$nextCheck
@@ -105,13 +97,12 @@ class StreamCoordinator {
                 $nextCheck = microtime(true) + 5;
 
                 return
-                    $locking->get(self::LOCK_KEY) === $token &&
+                    $this->lock->renew($token) &&
                     $this->getMode() === 'realtime' &&
                     $this->configurationId() === $configurationId;
             };
 
             $publish = function (array $snapshot) use (
-                $locking,
                 $token,
                 $configurationId,
                 $deadline,
@@ -122,12 +113,18 @@ class StreamCoordinator {
                 if (
                     !$shouldContinue() ||
                     microtime(true) >= $deadline ||
-                    $locking->get(self::LOCK_KEY) !== $token ||
+                    !$this->lock->owns($token) ||
                     $this->getMode() !== 'realtime' ||
                     $this->configurationId() !== $configurationId ||
                     $snapshot['configurationId'] !== $configurationId
                 ) {
                     return;
+                }
+
+                if (!$this->lock->renew($token)) {
+                    throw new \RuntimeException(
+                        'Collection lock ownership lost.'
+                    );
                 }
 
                 $this->cache->store($snapshot);
@@ -138,7 +135,8 @@ class StreamCoordinator {
             $result = $this->collector->collect(
                 self::SESSION_DURATION,
                 $publish,
-                $active
+                $active,
+                $onConnectionState
             );
 
             if ($result['subscriptionCount'] === 0) {
@@ -154,10 +152,7 @@ class StreamCoordinator {
 
         } finally {
 
-            $locking->cad(
-                self::LOCK_KEY,
-                $token
-            );
+            $this->lock->release($token);
         }
     }
 }

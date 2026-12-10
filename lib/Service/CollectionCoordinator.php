@@ -4,37 +4,38 @@ declare(strict_types=1);
 
 namespace OCA\VictronSolarMonitor\Service;
 
-use OCP\ICacheFactory;
+use OCP\IAppConfig;
+use OCP\IConfig;
 
 class CollectionCoordinator {
 
-    private const LOCK_PREFIX =
-        'victronsolarmonitor_collection';
-
-    private const LOCK_KEY = 'collector';
-
-    private const LOCK_TTL = 300;
+    private const APP_ID = 'victronsolarmonitor';
 
     public function __construct(
-        private ICacheFactory $cacheFactory,
+        private CollectionLock $lock,
+        private IAppConfig $appConfig,
+        private IConfig $config,
         private LiveCollector $collector,
         private ReadingsCache $cache
     ) {
     }
 
+    private function isStandardMode(): bool {
+
+        $this->appConfig->clearCache(true);
+
+        return $this->config->getAppValue(
+            self::APP_ID,
+            'collection_mode',
+            'standard'
+        ) === 'standard';
+    }
+
     public function collect(int $duration = 5): array {
 
-        $locking = $this->cacheFactory->createLocking(
-            self::LOCK_PREFIX
-        );
+        $token = $this->lock->acquire();
 
-        $token = bin2hex(random_bytes(16));
-
-        if (!$locking->add(
-            self::LOCK_KEY,
-            $token,
-            self::LOCK_TTL
-        )) {
+        if ($token === null) {
             return [
                 'success' => false,
                 'busy' => true,
@@ -44,7 +45,55 @@ class CollectionCoordinator {
 
         try {
 
-            $collection = $this->collector->collect($duration);
+            if (!$this->isStandardMode()) {
+                return [
+                    'success' => false,
+                    'busy' => true,
+                    'message' => 'Real-time collection is enabled.',
+                ];
+            }
+
+            $nextCheck = 0.0;
+
+            $active = function () use (
+                $token,
+                &$nextCheck
+            ): bool {
+
+                if (microtime(true) < $nextCheck) {
+                    return true;
+                }
+
+                $nextCheck = microtime(true) + 5;
+
+                if (!$this->lock->renew($token)) {
+                    throw new \RuntimeException(
+                        'Collection lock ownership lost.'
+                    );
+                }
+
+                return $this->isStandardMode();
+            };
+
+            $collection = $this->collector->collect(
+                $duration,
+                null,
+                $active
+            );
+
+            if (!$this->isStandardMode()) {
+                return [
+                    'success' => false,
+                    'busy' => true,
+                    'message' => 'Collection mode changed.',
+                ];
+            }
+
+            if (!$this->lock->renew($token)) {
+                throw new \RuntimeException(
+                    'Collection lock ownership lost.'
+                );
+            }
 
             $this->cache->store($collection);
 
@@ -52,10 +101,7 @@ class CollectionCoordinator {
 
         } finally {
 
-            $locking->cad(
-                self::LOCK_KEY,
-                $token
-            );
+            $this->lock->release($token);
         }
     }
 }

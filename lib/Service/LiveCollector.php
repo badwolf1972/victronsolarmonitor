@@ -19,7 +19,8 @@ class LiveCollector {
     public function collect(
         int $duration = 10,
         ?callable $onSnapshot = null,
-        ?callable $shouldContinue = null
+        ?callable $shouldContinue = null,
+        ?callable $onConnectionState = null
     ): array {
 
         require_once dirname(__DIR__, 2)
@@ -38,6 +39,21 @@ class LiveCollector {
                 'MQTT broker has not been configured.'
             );
         }
+
+        $checkpoint = static function () use (
+            $shouldContinue
+        ): void {
+            if (
+                $shouldContinue !== null &&
+                !$shouldContinue()
+            ) {
+                throw new \RuntimeException(
+                    'MQTT collection interrupted during setup.'
+                );
+            }
+        };
+
+        $checkpoint();
 
         $subscriptions = [];
         $readings = [];
@@ -100,6 +116,10 @@ class LiveCollector {
         }
 
         if (!$subscriptions) {
+            if ($onConnectionState !== null) {
+                $onConnectionState('disconnected');
+            }
+
             return [
                 'success' => true,
                 'message' => 'No measurements selected.',
@@ -139,9 +159,23 @@ class LiveCollector {
 
         try {
 
+            if ($onConnectionState !== null) {
+                $onConnectionState('connecting');
+            }
+
+            $checkpoint();
+
             $client->connect($connection, true);
 
+            $checkpoint();
+
+            if ($onConnectionState !== null) {
+                $onConnectionState('connected');
+            }
+
             foreach ($subscriptions as $topic => $mappings) {
+
+                $checkpoint();
 
                 $client->subscribe(
                     $topic,
@@ -194,6 +228,8 @@ class LiveCollector {
 
             $started = microtime(true);
 
+            $checkpoint();
+
             $nextSnapshot = $started + 5;
 
             while (microtime(true) - $started < $duration) {
@@ -206,6 +242,12 @@ class LiveCollector {
                 }
 
                 $client->loopOnce($started, true, 100000);
+
+                if (!$client->isConnected()) {
+                    throw new \RuntimeException(
+                        'MQTT connection lost.'
+                    );
+                }
 
                 if (
                     $onSnapshot !== null &&
@@ -238,6 +280,10 @@ class LiveCollector {
                 }
             } catch (\Throwable $e) {
                 // Connection already closed.
+            }
+
+            if ($onConnectionState !== null) {
+                $onConnectionState('disconnected');
             }
         }
 
