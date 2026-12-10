@@ -27,6 +27,8 @@ Features include:
 - Optional persistent real-time MQTT collection
 - Automatic MQTT reconnection
 - Collector heartbeat and health monitoring
+- Automatic collector availability detection
+- Systemd collector installation and removal scripts
 - Light and dark theme support
 
 Home Assistant is not required.
@@ -34,8 +36,14 @@ Home Assistant is not required.
 Redis or a compatible renewable shared locking backend is
 currently required for measurement collection.
 
-Real-time collection requires a separately configured
-persistent collector service.
+Standard collection updates approximately every five minutes
+using Nextcloud's recommended cron schedule.
+
+Real-time collection updates approximately every five seconds
+and requires the optional persistent collector service.
+
+Installation and removal scripts are included for Linux
+servers using systemd.
 
 Persistent historical storage, graphs and energy reports
 are planned for future releases.
@@ -50,18 +58,19 @@ This application is not affiliated with Victron Energy.
     <website>https://github.com/badwolf1972/victronsolarmonitor</website>
     <bugs>https://github.com/badwolf1972/victronsolarmonitor/issues</bugs>
     <repository type="git">https://github.com/badwolf1972/victronsolarmonitor.git</repository>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/promo-small.jpg">https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/promo-store.jpg</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/dashboard1.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/dashboard2.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/dashboard3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/dashboard4.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/settings1.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/settings2.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/settings3.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/badwolf1972/victronsolarmonitor/main/img/settings4.png</screenshot>
     <dependencies>
         <php min-version="8.2"/>
         <nextcloud min-version="35" max-version="35"/>
     </dependencies>
-    <navigations>
-        <navigation>
-            <name>Victron Solar Monitor</name>
-            <route>victronsolarmonitor.page.index</route>
-            <icon>app.svg</icon>
-            <order>80</order>
-        </navigation>
-    </navigations>
     <background-jobs>
         <job>OCA\VictronSolarMonitor\BackgroundJob\CollectReadings</job>
     </background-jobs>
@@ -74,4 +83,12 @@ This application is not affiliated with Victron Energy.
         <admin>OCA\VictronSolarMonitor\Settings\Admin</admin>
         <admin-section>OCA\VictronSolarMonitor\Settings\AdminSection</admin-section>
     </settings>
+    <navigations>
+        <navigation>
+            <name>Victron Solar Monitor</name>
+            <route>victronsolarmonitor.page.index</route>
+            <icon>app.svg</icon>
+            <order>80</order>
+        </navigation>
+    </navigations>
 </info>
