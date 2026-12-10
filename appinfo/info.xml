@@ -4,25 +4,47 @@
     <name>Victron Solar Monitor</name>
     <summary>Monitor solar generation, batteries and energy consumption</summary>
     <description><![CDATA[
-Victron Solar Monitor provides live and historical monitoring
-of solar energy systems through configurable MQTT connections.
+Victron Solar Monitor is an independent, read-only energy
+monitoring application for Nextcloud.
 
-Planned features include:
+Monitor solar generation, battery banks, MPPT solar charge
+controllers and grid meters through configurable MQTT connections.
 
-- Live solar generation monitoring
-- Multiple battery banks and SmartShunts
-- MPPT solar charge controllers
-- Energy meters and inverters
-- Configurable MQTT brokers
-- Historical graphs and energy reports
-- Custom MQTT topic and JSON payload mapping
+Features include:
 
-An independent, read-only monitoring application that does not
-require Home Assistant.
+- Live energy overview dashboard
+- Multiple monitored devices and battery banks
+- Automatic MQTT device discovery
+- MQTT authentication and TLS support
+- Custom measurement labels, units and scaling
+- Generic MQTT, Venus OS and VE.Direct measurement profiles
+- Battery state of charge and time remaining
+- Battery charging and discharging power
+- Grid power and voltage monitoring
+- Daily and lifetime device statistics
+- Solar charger status and error decoding
+- Standard background collection
+- Optional persistent real-time MQTT collection
+- Automatic MQTT reconnection
+- Collector heartbeat and health monitoring
+- Light and dark theme support
+
+Home Assistant is not required.
+
+Redis or a compatible renewable shared locking backend is
+currently required for measurement collection.
+
+Real-time collection requires a separately configured
+persistent collector service.
+
+Persistent historical storage, graphs and energy reports
+are planned for future releases.
+
+This application is not affiliated with Victron Energy.
     ]]></description>
     <version>0.2.0</version>
     <licence>agpl</licence>
-    <author>badwolf1972</author>
+    <author>Martin Cooper</author>
     <namespace>VictronSolarMonitor</namespace>
     <category>tools</category>
     <dependencies>
