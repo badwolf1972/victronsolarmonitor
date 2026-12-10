@@ -1,0 +1,189 @@
+#vsm-dashboard {
+    padding: 30px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.vsm-header {
+    margin-bottom: 24px;
+}
+
+.vsm-header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.vsm-header p {
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-status {
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-background-hover);
+}
+
+.vsm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.vsm-card {
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-main-background);
+}
+
+.vsm-card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.vsm-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--color-primary-element);
+    margin-bottom: 12px;
+}
+
+.vsm-card p {
+    color: var(--color-text-maxcontrast);
+}
+
+@media (max-width: 600px) {
+    #vsm-dashboard {
+        padding: 15px;
+    }
+
+    .vsm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.vsm-device-panel {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--color-main-background);
+}
+
+.vsm-device-name {
+    font-size: 23px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.vsm-device-type {
+    color: var(--color-text-maxcontrast);
+    text-transform: capitalize;
+    margin-bottom: 20px;
+}
+
+#vsm-dashboard .vsm-grid {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.vsm-measurement {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-background-hover);
+}
+
+.vsm-measurement-label {
+    font-size: 14px;
+    color: var(--color-text-maxcontrast);
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.vsm-measurement-value {
+    font-size: 27px;
+    line-height: 1.4;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.vsm-measurement-unit {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-measurement-status {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-reading-stale,
+.vsm-reading-retained {
+    border-inline-start: 3px solid #d69e2e;
+}
+
+.vsm-reading-unavailable {
+    border-inline-start: 3px solid #c94040;
+}
+
+.vsm-reading-waiting {
+    opacity: 0.7;
+}
+
+.vsm-charge-track {
+    height: 10px;
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--color-border);
+}
+
+.vsm-charge-fill {
+    height: 100%;
+    background: #299b68;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+
+.vsm-footer {
+    color: var(--color-text-maxcontrast);
+    font-size: 12px;
+    padding: 12px 0;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .vsm-device-panel {
+        padding: 14px;
+    }
+
+    #vsm-dashboard .vsm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .vsm-measurement {
+        padding: 12px;
+    }
+
+    .vsm-measurement-value {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    #vsm-dashboard .vsm-grid {
+        grid-template-columns: 1fr;
+    }
+}

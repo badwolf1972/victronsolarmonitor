@@ -6,6 +6,8 @@ return [
     'routes' => [
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
 
+        ['name' => 'dashboard#index', 'url' => '/api/dashboard', 'verb' => 'GET'],
+
         ['name' => 'configuration#save', 'url' => '/api/configuration/save', 'verb' => 'POST'],
         ['name' => 'configuration#test', 'url' => '/api/configuration/test', 'verb' => 'POST'],
         ['name' => 'discovery#scan', 'url' => '/api/discovery/scan', 'verb' => 'POST'],

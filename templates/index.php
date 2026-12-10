@@ -1,5 +1,6 @@
 <?php
-style('victronsolarmonitor', 'dashboard');
+style('victronsolarmonitor', 'monitor-dashboard');
+script('victronsolarmonitor', 'dashboard');
 ?>
 
 <div id="app-content">
@@ -10,37 +11,17 @@ style('victronsolarmonitor', 'dashboard');
             <p>Solar energy and battery monitoring</p>
         </header>
 
-        <div class="vsm-status">
-            MQTT broker not configured
+        <div id="vsm-dashboard-status"
+             class="vsm-status"
+             role="status">
+            Loading monitoring data...
         </div>
 
-        <div class="vsm-grid">
+        <div id="vsm-dashboard-devices"></div>
 
-            <section class="vsm-card">
-                <h2>Solar generation</h2>
-                <div class="vsm-value">-- W</div>
-                <p>Awaiting device configuration</p>
-            </section>
-
-            <section class="vsm-card">
-                <h2>Battery charge</h2>
-                <div class="vsm-value">-- %</div>
-                <p>Awaiting device configuration</p>
-            </section>
-
-            <section class="vsm-card">
-                <h2>Consumption</h2>
-                <div class="vsm-value">-- W</div>
-                <p>Awaiting device configuration</p>
-            </section>
-
-            <section class="vsm-card">
-                <h2>Grid power</h2>
-                <div class="vsm-value">-- W</div>
-                <p>Awaiting device configuration</p>
-            </section>
-
-        </div>
+        <footer class="vsm-footer">
+            Dashboard refreshes automatically every 5 seconds.
+        </footer>
 
     </div>
 </div>
