@@ -101,6 +101,7 @@ class DashboardController extends Controller {
                     }
 
                     $measurements[] = [
+                        'topic' => $measurement['topic'],
                         'label' => $measurement['label'],
                         'unit' => $measurement['unit'],
                         'value' => $reading['value'] ?? null,
@@ -112,6 +113,8 @@ class DashboardController extends Controller {
 
                 if ($measurements) {
                     $devices[] = [
+                        'prefix' => $device['prefix'],
+                        'profile' => $device['profile'] ?? 'generic',
                         'name' => $device['name'],
                         'type' => $device['type'],
                         'measurements' => $measurements,

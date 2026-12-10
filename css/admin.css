@@ -346,3 +346,15 @@
 #vsm-admin .vsm-mapping-table td:nth-child(6) select {
     min-width: 115px;
 }
+
+
+/* MQTT identification in collapsed device headings */
+.vsm-heading-prefix {
+    display: inline-block;
+    margin-inline-start: 12px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--color-text-maxcontrast);
+    overflow-wrap: anywhere;
+}

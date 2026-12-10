@@ -187,3 +187,62 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Dashboard measurement categories */
+
+.vsm-measurement-group + .vsm-measurement-group {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+.vsm-group-heading {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    color: var(--color-main-text);
+}
+
+.vsm-measurement-group {
+    min-width: 0;
+}
+
+/* Energy overview */
+
+.vsm-energy-overview .vsm-device-name {
+    margin-bottom: 20px;
+}
+
+.vsm-energy-overview .vsm-measurement-value {
+    font-size: 32px;
+}
+
+/* Battery operating state */
+
+.vsm-battery-state {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vsm-battery-charging {
+    border-inline-start: 4px solid #299b68;
+}
+
+.vsm-battery-discharging {
+    border-inline-start: 4px solid #d69e2e;
+}
+
+.vsm-battery-idle {
+    border-inline-start: 4px solid #808080;
+}
+
+@media (max-width: 600px) {
+    .vsm-energy-overview .vsm-measurement-value {
+        font-size: 24px;
+    }
+}

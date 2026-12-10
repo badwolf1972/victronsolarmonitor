@@ -20,7 +20,7 @@ Planned features include:
 An independent, read-only monitoring application that does not
 require Home Assistant.
     ]]></description>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <licence>agpl</licence>
     <author>badwolf1972</author>
     <namespace>VictronSolarMonitor</namespace>

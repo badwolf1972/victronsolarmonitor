@@ -310,6 +310,12 @@
 
                 heading.appendChild(element(
                     'span',
+                    device.prefix,
+                    'vsm-heading-prefix'
+                ));
+
+                heading.appendChild(element(
+                    'span',
                     device.enabled ? 'Enabled' : 'Disabled',
                     'vsm-device-count'
                 ));
