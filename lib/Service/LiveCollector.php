@@ -16,12 +16,19 @@ class LiveCollector {
     ) {
     }
 
-    public function collect(int $duration = 10): array {
+    public function collect(
+        int $duration = 10,
+        ?callable $onSnapshot = null,
+        ?callable $shouldContinue = null
+    ): array {
 
         require_once dirname(__DIR__, 2)
             . '/vendor/autoload.php';
 
-        $duration = max(1, min(30, $duration));
+        $duration = max(
+            1,
+            min($onSnapshot === null ? 30 : 120, $duration)
+        );
 
         $settings = $this->broker->get();
         $configured = $this->devices->get();
@@ -73,7 +80,7 @@ class LiveCollector {
 
                 $key = hash(
                     'sha256',
-                    $mapping['prefix'] . "\\0" . $topic
+                    $mapping['prefix'] . "\0" . $topic
                 );
 
                 $expected[$key] = [
@@ -187,8 +194,40 @@ class LiveCollector {
 
             $started = microtime(true);
 
+            $nextSnapshot = $started + 5;
+
             while (microtime(true) - $started < $duration) {
+
+                if (
+                    $shouldContinue !== null &&
+                    !$shouldContinue()
+                ) {
+                    break;
+                }
+
                 $client->loopOnce($started, true, 100000);
+
+                if (
+                    $onSnapshot !== null &&
+                    microtime(true) >= $nextSnapshot
+                ) {
+                    $onSnapshot([
+                        'success' => true,
+                        'message' => 'MQTT streaming active.',
+                        'configurationId' => $configurationId,
+                        'expected' => array_values($expected),
+                        'duration' => microtime(true) - $started,
+                        'subscriptionCount' => count($subscriptions),
+                        'messageCount' => $messages,
+                        'readingCount' => count($readings),
+                        'collectedAt' => time(),
+                        'readings' => array_values($readings),
+                    ]);
+
+                    $readings = [];
+                    $messages = 0;
+                    $nextSnapshot = microtime(true) + 5;
+                }
             }
 
         } finally {
