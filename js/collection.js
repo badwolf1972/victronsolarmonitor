@@ -575,6 +575,10 @@
                     true
                 );
 
+                document.dispatchEvent(
+                    new Event('vsm:collection-saved')
+                );
+
             } catch (error) {
 
                 showResult(

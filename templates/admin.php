@@ -2,6 +2,8 @@
 style('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'admin');
 script('victronsolarmonitor', 'collection');
+script('victronsolarmonitor', 'history-settings');
+script('victronsolarmonitor', 'history-estimate');
 script('victronsolarmonitor', 'discovery');
 script('victronsolarmonitor', 'measurement-mapping');
 script('victronsolarmonitor', 'devices');
@@ -200,6 +202,8 @@ script('victronsolarmonitor', 'devices');
         </p>
 
     </section>
+
+    <?php require __DIR__ . '/history-settings.php'; ?>
 
     <section id="vsm-discovery">
 

@@ -319,7 +319,7 @@
                                 incomingMeasurement.topic,
                                 device.profile,
                                 incomingPath,
-                                incomingMeasurement.format ?? null
+                                incomingFormat
                             );
 
                         device.measurements.push({
@@ -328,9 +328,11 @@
                             label: suggestion.label,
                             unit: suggestion.unit,
                             scale: suggestion.scale,
-                            format: suggestion.format ||
-                                incomingMeasurement.format ||
-                                detectFormat(incomingMeasurement.value),
+                            format: suggestion.format &&
+                                isJsonFormat(suggestion.format) ===
+                                    isJsonFormat(incomingFormat)
+                                ? suggestion.format
+                                : incomingFormat,
                             protected: false,
                             enabled: false
                         });
@@ -914,6 +916,10 @@
                         data.message || 'Unable to save devices.'
                     );
                 }
+
+                document.dispatchEvent(
+                    new Event('vsm:devices-saved')
+                );
 
                 if (JSON.stringify(devices) === snapshot) {
                     dirty = false;

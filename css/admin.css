@@ -524,3 +524,125 @@
 #vsm-admin .vsm-mapping-table td:nth-child(3) input:disabled {
     opacity: 0.45;
 }
+
+/* Historical recording configuration */
+
+#vsm-history {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+#vsm-history-form {
+    max-width: 650px;
+    margin-top: 24px;
+}
+
+#vsm-history-fields {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+#vsm-history .vsm-field input[type="number"] {
+    max-width: 180px;
+}
+
+#vsm-history .vsm-field select {
+    width: 100%;
+    max-width: 280px;
+    min-height: 40px;
+    box-sizing: border-box;
+}
+
+#vsm-history .vsm-check label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#vsm-history-warning,
+.vsm-history-warning {
+    padding: 14px 16px;
+    margin: 20px 0;
+    border: 1px solid var(--color-border);
+    border-inline-start: 4px solid var(--color-warning);
+    border-radius: var(--border-radius-large, 12px);
+    background: var(--color-background-hover);
+}
+
+.vsm-history-warning p {
+    margin-top: 6px;
+}
+
+#vsm-history-result {
+    padding: 12px 0;
+    font-weight: 600;
+}
+
+#vsm-history-result.success {
+    color: var(--color-success-text, #2d9960);
+}
+
+#vsm-history-result.error {
+    color: var(--color-error-text, #d95050);
+}
+
+#vsm-history-result:empty {
+    display: none;
+}
+
+/* Historical storage estimator */
+
+#vsm-history-estimate {
+    margin-top: 28px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large, 12px);
+}
+
+.vsm-estimate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.vsm-estimate-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large, 12px);
+    background: var(--color-background-hover);
+    overflow-wrap: anywhere;
+}
+
+.vsm-estimate-card span {
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+}
+
+.vsm-estimate-card strong {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+#vsm-estimate-note {
+    margin: 12px 0;
+}
+
+#vsm-estimate-note:empty,
+#vsm-estimate-status:empty {
+    display: none;
+}
+
+#vsm-estimate-content[hidden] {
+    display: none;
+}
+
+#vsm-estimate-refresh {
+    margin-top: 12px;
+}

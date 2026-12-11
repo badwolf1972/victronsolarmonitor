@@ -13,6 +13,11 @@ return [
 
         ['name' => 'collection#status', 'url' => '/api/collection/status', 'verb' => 'GET'],
         ['name' => 'collection#save', 'url' => '/api/collection/save', 'verb' => 'POST'],
+
+        ['name' => 'historicalConfiguration#index', 'url' => '/api/history/configuration', 'verb' => 'GET'],
+        ['name' => 'historicalConfiguration#save', 'url' => '/api/history/configuration', 'verb' => 'POST'],
+        ['name' => 'historicalEstimate#index', 'url' => '/api/history/estimate', 'verb' => 'GET'],
+
         ['name' => 'discovery#scan', 'url' => '/api/discovery/scan', 'verb' => 'POST'],
 
         ['name' => 'device#index', 'url' => '/api/devices', 'verb' => 'GET'],

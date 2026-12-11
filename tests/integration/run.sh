@@ -43,6 +43,10 @@ run_test tests/integration/historical-counter-continuity.php
 
 run_test tests/integration/historical-recorder.php
 
+run_test tests/integration/historical-configuration.php
+
+run_test tests/integration/historical-estimate.php
+
 echo
 echo "========================================"
 echo "ALL INTEGRATION TEST SCRIPTS PASSED"
