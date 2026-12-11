@@ -149,8 +149,14 @@ class DiscoveryService {
         ksort($topics);
 
         $devices = [];
+        $totalMeasurements = 0;
 
         foreach ($topics as $topic => $value) {
+
+            if ($totalMeasurements >= 2000) {
+                $truncated = true;
+                break;
+            }
 
             $device = $this->identify($topic);
 
@@ -169,10 +175,44 @@ class DiscoveryService {
                 ];
             }
 
-            $devices[$prefix]['measurements'][] = [
-                'topic' => $topic,
-                'value' => $value,
-            ];
+            $fields = JsonDiscovery::fields($value);
+
+            // Preserve the standard Venus OS value wrapper.
+            if (str_starts_with($topic, 'N/')) {
+
+                foreach ($fields as $field) {
+
+                    if ($field['jsonPath'] === '/value') {
+                        $fields = [$field];
+                        break;
+                    }
+                }
+            }
+
+            if (!$fields) {
+                $fields = [[]];
+            }
+
+            foreach ($fields as $field) {
+
+                if (
+                    count($devices[$prefix]['measurements']) >= 200 ||
+                    $totalMeasurements >= 2000
+                ) {
+                    $truncated = true;
+                    break;
+                }
+
+                $devices[$prefix]['measurements'][] = array_merge(
+                    [
+                        'topic' => $topic,
+                        'value' => $value,
+                    ],
+                    $field
+                );
+
+                $totalMeasurements++;
+            }
         }
 
         foreach ($devices as &$device) {
@@ -263,6 +303,20 @@ class DiscoveryService {
                     'source' => 'Custom MQTT',
                 ];
             }
+        }
+
+        // Battery monitors published by custom MQTT bridges.
+
+        if (
+            count($parts) >= 4 &&
+            strtolower($parts[0]) === 'home' &&
+            strtolower($parts[1]) === 'battery'
+        ) {
+            return [
+                'prefix' => implode('/', array_slice($parts, 0, 3)),
+                'type' => 'Battery monitor',
+                'source' => 'Custom MQTT',
+            ];
         }
 
         // Unknown topics remain available for inspection

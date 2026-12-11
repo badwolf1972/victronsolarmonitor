@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../lib/Service/MeasurementIdentity.php';
+
 require_once __DIR__
     . '/../lib/Service/MeasurementConverter.php';
 

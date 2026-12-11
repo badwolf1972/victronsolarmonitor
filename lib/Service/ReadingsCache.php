@@ -61,6 +61,10 @@ class ReadingsCache {
 
         $collection['cachedReadingCount'] = count($merged);
 
+        $collection['expectedCount'] = count(
+            $collection['expected']
+        );
+
         unset($collection['expected']);
 
         $stored = json_encode(
@@ -94,6 +98,7 @@ class ReadingsCache {
                 'success' => true,
                 'message' => 'No readings collected yet.',
                 'readingCount' => 0,
+                'expectedCount' => 0,
                 'cachedReadingCount' => 0,
                 'collectedAt' => null,
                 'readings' => [],
@@ -119,9 +124,10 @@ class ReadingsCache {
 
     private function readingKey(array $reading): string {
 
-        return hash(
-            'sha256',
-            $reading['device'] . "\0" . $reading['topic']
+        return MeasurementIdentity::key(
+            $reading['device'],
+            $reading['topic'],
+            $reading['jsonPath'] ?? ''
         );
     }
 }

@@ -65,6 +65,16 @@
         }
 
         function measurementKey(device, measurement) {
+
+            const jsonPath = measurement.jsonPath || '';
+
+            if (jsonPath && jsonPath !== '/value') {
+                return jsonPath.split('/').pop()
+                    .replace(/~1/g, '/')
+                    .replace(/~0/g, '~')
+                    .toLowerCase();
+            }
+
             const topic = measurement.topic || '';
             const prefix = (device.prefix || '') + '/';
 
@@ -105,13 +115,13 @@
                 ['ppv', 'yield/power', 'pv_power_w'],
                 ['soc', 'soc_percent', 'soc_pct'],
                 ['cs', 'state'],
-                ['p', 'dc/0/power', 'battery_power_w'],
+                ['p', 'dc/0/power', 'battery_power_w', 'power'],
                 ['power_in_watts'],
                 ['power_out_watts'],
-                ['ttg', 'timetogo'],
+                ['ttg', 'timetogo', 'time_remaining', 'time_remaining_minutes'],
                 ['vpv', 'pv/v', 'pv_voltage_v'],
-                ['v', 'dc/0/voltage', 'battery_voltage_v'],
-                ['i', 'dc/0/current', 'battery_current_a'],
+                ['v', 'dc/0/voltage', 'battery_voltage_v', 'voltage'],
+                ['i', 'dc/0/current', 'battery_current_a', 'current'],
                 ['t', 'dc/0/temperature'],
                 ['mppt'],
                 ['err', 'alarm'],
@@ -133,7 +143,7 @@
 
         function batteryState(device) {
             const current = device.measurements.find(m =>
-                ['i', 'dc/0/current', 'battery_current_a']
+                ['i', 'dc/0/current', 'battery_current_a', 'current']
                     .includes(measurementKey(device, m)) &&
                 m.unit === 'A' &&
                 m.status === 'fresh' &&
@@ -254,7 +264,7 @@
 
             if (
                 (
-                    ['ttg', 'timetogo'].includes(key) ||
+                    ['ttg', 'timetogo', 'time_remaining', 'time_remaining_minutes'].includes(key) ||
                     (veDirect && key === 'h9')
                 ) &&
                 typeof measurement.value === 'number' &&
@@ -371,7 +381,7 @@
                     label: 'Battery state of charge'
                 },
                 {
-                    keys: ['ttg', 'timetogo'],
+                    keys: ['ttg', 'timetogo', 'time_remaining', 'time_remaining_minutes'],
                     unit: ['min', 'h'],
                     label: 'Battery time remaining'
                 },
@@ -385,6 +395,12 @@
                     unit: 'W',
                     label: 'Grid power',
                     deviceType: 'grid meter'
+                },
+                {
+                    keys: ['power'],
+                    unit: 'W',
+                    label: 'Battery power',
+                    deviceType: 'battery monitor'
                 },
                 {
                     keys: ['power_in_watts'],
@@ -429,7 +445,9 @@
                 }
 
                 for (const {device, measurement} of matches) {
-                    const label = matches.length > 1
+                    const label = matches.length > 1 ||
+                        metric.deviceType === 'battery monitor' ||
+                        metric.label.startsWith('Battery ')
                         ? metric.label + ' — ' + device.name
                         : metric.label;
 

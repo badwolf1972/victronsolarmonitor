@@ -50,7 +50,7 @@ are planned for future releases.
 
 This application is not affiliated with Victron Energy.
     ]]></description>
-    <version>0.3.0</version>
+    <version>0.4.0-alpha.1</version>
     <licence>agpl</licence>
     <author>Martin Cooper</author>
     <namespace>VictronSolarMonitor</namespace>

@@ -12,6 +12,8 @@ use OCP\IConfig;
 use OCA\VictronSolarMonitor\Service\ReadingsCache;
 use OCA\VictronSolarMonitor\Service\DeviceConfig;
 use OCA\VictronSolarMonitor\Service\BrokerConfig;
+use OCA\VictronSolarMonitor\Service\MeasurementIdentity;
+use OCA\VictronSolarMonitor\Service\ConfigurationIdentity;
 
 class DashboardController extends Controller {
 
@@ -41,13 +43,7 @@ class DashboardController extends Controller {
                 'standard'
             );
 
-            $configurationId = hash(
-                'sha256',
-                json_encode(
-                    [$settings, $configured],
-                    JSON_THROW_ON_ERROR
-                )
-            );
+            $configurationId = ConfigurationIdentity::key($settings, $configured);
 
             $matches = ($snapshot['configurationId'] ?? null)
                 === $configurationId;
@@ -60,8 +56,13 @@ class DashboardController extends Controller {
 
             if ($matches) {
                 foreach ($snapshot['readings'] as $reading) {
-                    $readings[$reading['device']][$reading['topic']]
-                        = $reading;
+                    $key = MeasurementIdentity::key(
+                        $reading['device'],
+                        $reading['topic'],
+                        $reading['jsonPath'] ?? ''
+                    );
+
+                    $readings[$key] = $reading;
                 }
             }
 
@@ -79,8 +80,17 @@ class DashboardController extends Controller {
                         continue;
                     }
 
-                    $reading = $readings[$device['prefix']]
-                        [$measurement['topic']] ?? null;
+                    $jsonPath = MeasurementIdentity::path(
+                        $measurement
+                    );
+
+                    $key = MeasurementIdentity::key(
+                        $device['prefix'],
+                        $measurement['topic'],
+                        $jsonPath
+                    );
+
+                    $reading = $readings[$key] ?? null;
 
                     $receivedAt = $reading['receivedAt'] ?? null;
 
@@ -104,6 +114,7 @@ class DashboardController extends Controller {
 
                     $measurements[] = [
                         'topic' => $measurement['topic'],
+                        'jsonPath' => $jsonPath,
                         'label' => $measurement['label'],
                         'unit' => $measurement['unit'],
                         'value' => $reading['value'] ?? null,

@@ -81,27 +81,27 @@ class LiveCollector {
             }
         }
 
-        $configurationId = hash(
-            'sha256',
-            json_encode(
-                [$settings, $configured],
-                JSON_THROW_ON_ERROR
-            )
-        );
+        $configurationId = ConfigurationIdentity::key($settings, $configured);
 
         $expected = [];
 
         foreach ($subscriptions as $topic => $mappings) {
             foreach ($mappings as $mapping) {
 
-                $key = hash(
-                    'sha256',
-                    $mapping['prefix'] . "\0" . $topic
+                $jsonPath = MeasurementIdentity::path(
+                    $mapping['measurement']
+                );
+
+                $key = MeasurementIdentity::key(
+                    $mapping['prefix'],
+                    $topic,
+                    $jsonPath
                 );
 
                 $expected[$key] = [
                     'device' => $mapping['prefix'],
                     'topic' => $topic,
+                    'jsonPath' => $jsonPath,
                     'label' => $mapping['measurement']['label'],
                     'profile' => $mapping['profile'],
                     'value' => null,
@@ -201,15 +201,20 @@ class LiveCollector {
                                 $mapping['profile']
                             );
 
-                            $key = hash(
-                                'sha256',
-                                $mapping['prefix'] . "\0" .
-                                $receivedTopic
+                            $jsonPath = MeasurementIdentity::path(
+                                $measurement
+                            );
+
+                            $key = MeasurementIdentity::key(
+                                $mapping['prefix'],
+                                $receivedTopic,
+                                $jsonPath
                             );
 
                             $readings[$key] = [
                                 'device' => $mapping['prefix'],
                                 'topic' => $receivedTopic,
+                                'jsonPath' => $jsonPath,
                                 'label' => $measurement['label'],
                                 'profile' => $mapping['profile'],
                                 'value' => $converted['value'],

@@ -57,8 +57,8 @@
         'Ac/L1/Current': ['L1 current', 'A', 1, true],
         'Ac/L2/Power': ['L2 power', 'W', 1, true],
         'Ac/L3/Power': ['L3 power', 'W', 1, true],
-        'ProductName': ['Product name', '', 1, false],
-        'FirmwareVersion': ['Firmware version', '', 1, false]
+        'ProductName': ['Product name', '', 1, false, 'json_text'],
+        'FirmwareVersion': ['Firmware version', '', 1, false, 'json_text']
     };
 
     const abbreviationLabels = {
@@ -159,10 +159,56 @@
         return prefix.startsWith('N/') ? 'venus' : 'generic';
     }
 
-    function suggest(topic, profile = 'generic') {
+    const jsonBatteryMappings = {
+        voltage: ['Battery voltage', 'V', 1, true],
+        current: ['Battery current', 'A', 1, true],
+        power: ['Battery power', 'W', 1, true],
+        soc: ['State of charge', '%', 1, true],
+        consumed_ah: ['Consumed capacity', 'Ah', 1, true],
+        time_remaining: ['Time remaining', 'h', 1, true],
+        time_remaining_minutes: ['Time remaining (minutes)', 'min', 1, false]
+    };
+
+    function suggest(
+        topic,
+        profile = 'generic',
+        jsonPath = '',
+        detectedFormat = null
+    ) {
 
         const parts = topic.split('/');
-        const key = parts[parts.length - 1].toLowerCase();
+
+        const customJson = jsonPath !== '' &&
+            jsonPath !== '/value';
+
+        const key = customJson
+            ? jsonPath.split('/').pop()
+                .replace(/~1/g, '/')
+                .replace(/~0/g, '~')
+                .toLowerCase()
+            : parts[parts.length - 1].toLowerCase();
+
+        const battery = /shunt|battery|bmv/i.test(
+            parts.slice(0, -1).join('/')
+        );
+
+        if (
+            customJson &&
+            profile === 'generic' &&
+            battery &&
+            Object.hasOwn(jsonBatteryMappings, key)
+        ) {
+            const field = jsonBatteryMappings[key];
+
+            return {
+                label: field[0],
+                unit: field[1],
+                scale: field[2],
+                recommended: field[3],
+                confident: true,
+                format: 'json_value'
+            };
+        }
 
         let mapping = null;
 
@@ -246,11 +292,18 @@
                 scale: mapping[2],
                 recommended: mapping[3],
                 confident: true,
-                format: mapping[4] || (
-                    profile === 'venus' && parts[0] === 'N'
-                        ? 'json_value'
-                        : 'numeric'
-                )
+                format: jsonPath !== ''
+                    ? (
+                        mapping[4] === 'text' ||
+                        mapping[4] === 'json_text'
+                            ? 'json_text'
+                            : 'json_value'
+                    )
+                    : mapping[4] || (
+                        profile === 'venus' && parts[0] === 'N'
+                            ? 'json_value'
+                            : 'numeric'
+                    )
             };
         }
 
@@ -267,7 +320,9 @@
             scale: 1,
             recommended: false,
             confident: false,
-            format: null
+            format: jsonPath !== ''
+                ? detectedFormat || 'json_value'
+                : null
         };
     }
 

@@ -30,22 +30,22 @@ class MeasurementConverter {
             try {
                 $decoded = json_decode(
                     $payload,
-                    true,
+                    false,
                     512,
                     JSON_THROW_ON_ERROR
                 );
 
-                if (
-                    !is_array($decoded) ||
-                    !array_key_exists('value', $decoded)
-                ) {
-                    return $this->invalid('Missing JSON value');
-                }
-
-                $value = $decoded['value'];
+                $value = MeasurementIdentity::extract(
+                    $decoded,
+                    MeasurementIdentity::path($measurement)
+                );
 
             } catch (\JsonException $e) {
                 return $this->invalid('Invalid JSON');
+            } catch (\OutOfBoundsException $e) {
+                return $this->invalid('Missing JSON value');
+            } catch (\InvalidArgumentException | \TypeError $e) {
+                return $this->invalid('Invalid JSON extraction path');
             }
         }
 
@@ -100,6 +100,18 @@ class MeasurementConverter {
         $topic = $measurement['topic'] ?? '';
         $parts = explode('/', $topic);
         $key = strtolower((string) end($parts));
+
+        $jsonPath = MeasurementIdentity::path($measurement);
+
+        if ($jsonPath !== '' && $jsonPath !== '/value') {
+            $segments = explode('/', $jsonPath);
+
+            $key = strtolower(str_replace(
+                ['~1', '~0'],
+                ['/', '~'],
+                (string) end($segments)
+            ));
+        }
 
         $veDirect = in_array(
             $profile,

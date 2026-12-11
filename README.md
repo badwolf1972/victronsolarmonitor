@@ -12,6 +12,14 @@ monitoring devices.
 
 Home Assistant is not required.
 
+## Development status
+
+This branch contains the 0.4.0-alpha.1 development version.
+
+The new multi-field JSON functionality has passed automated
+regression tests but is awaiting live MQTT integration and
+browser interface testing.
+
 ## Features
 
 - Configurable MQTT broker connection
@@ -19,6 +27,11 @@ Home Assistant is not required.
 - Automatic MQTT device discovery
 - Multiple monitored devices and battery banks
 - Custom MQTT topic and payload mappings
+- Multi-field JSON MQTT payload support
+- Automatic JSON field discovery
+- Nested JSON objects and arrays
+- Configurable JSON extraction paths
+- Independent measurements sharing a single MQTT topic
 - Generic MQTT measurement profile
 - Victron Venus OS measurement mappings
 - Raw and converted VE.Direct measurement profiles
@@ -37,6 +50,51 @@ Home Assistant is not required.
 - Collector heartbeat and health monitoring
 - Duplicate and overlapping collection prevention
 - Nextcloud light and dark theme support
+
+## Multi-field JSON MQTT support
+
+A single MQTT topic can contain multiple independent measurements.
+
+For example, the topic:
+
+`home/battery/lights_shunt/state`
+
+may publish:
+
+```json
+{
+    "voltage": 13.05,
+    "current": -1.235,
+    "power": -16,
+    "soc": 59.4,
+    "consumed_ah": -12.499,
+    "time_remaining": 8.4,
+    "time_remaining_minutes": 506
+}
+```
+
+Automatic discovery identifies the individual fields and
+allows each measurement to be configured independently.
+
+| JSON path | Measurement | Unit |
+|-----------|-------------|------|
+| `/voltage` | Battery voltage | V |
+| `/current` | Battery current | A |
+| `/power` | Battery power | W |
+| `/soc` | State of charge | % |
+| `/consumed_ah` | Consumed capacity | Ah |
+| `/time_remaining` | Time remaining | h |
+| `/time_remaining_minutes` | Time remaining | min |
+
+The generic battery mappings assume values are already
+published in the indicated engineering units. Custom
+multipliers can be configured where necessary.
+
+Nested objects and arrays are supported using JSON Pointer
+paths, for example `/battery/voltage` or `/cells/0/voltage`.
+
+Existing Venus OS `/value` payloads and individual
+VE.Direct MQTT topics remain supported.
 
 ## Collection modes
 
@@ -100,6 +158,24 @@ Nextcloud 35, PHP 8.4, Redis, Mosquitto and systemd on Ubuntu.
 - [MQTT configuration](docs/MQTT-CONFIGURATION.md)
 - [Real-time collector](docs/REALTIME-COLLECTOR.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Automated testing
+
+The development test suite contains 115 automated tests.
+
+Run the tests from the application source directory:
+
+```bash
+php tests/measurement-converter.php
+php tests/json-measurements.php
+php tests/json-discovery.php
+php tests/configuration-identity.php
+node tests/measurement-mapping.js
+```
+
+The tests cover measurement conversion, JSON extraction,
+automatic discovery, measurement mapping recommendations
+and configuration fingerprint compatibility.
 
 ## Current limitations
 

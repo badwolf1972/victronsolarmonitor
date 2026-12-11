@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.4.0-alpha.1
+
+### Added
+
+- Multi-field JSON MQTT payload support.
+- Automatic discovery of individual JSON measurements.
+- Nested JSON object and array extraction.
+- Configurable JSON Pointer extraction paths.
+- Multiple independent measurements from a single MQTT topic.
+- Generic JSON battery monitor measurement mappings.
+- Automatic discovery of custom MQTT battery monitor groups.
+- Separate battery bank measurements in the energy overview.
+- JSON measurement conversion regression tests.
+- JSON discovery regression tests.
+- JavaScript measurement mapping regression tests.
+- Configuration fingerprint regression tests.
+
+### Improved
+
+- Independent measurement identities for JSON fields.
+- Versioned measurement cache compatibility.
+- Preservation of existing protected measurement mappings.
+- Venus OS product name and firmware version text mappings.
+- Automatic mapping format compatibility.
+- Measurement configuration table layout.
+- Battery charging and discharging status detection.
+- Discovery limits for large MQTT installations.
+- Measurement collection count reporting.
+
+### Tested
+
+- All 47 original measurement conversion tests.
+- 26 additional JSON measurement tests.
+- 17 JSON discovery tests.
+- 21 JavaScript measurement mapping tests.
+- 4 configuration fingerprint tests.
+- All 115 automated tests passed.
+- PHP and JavaScript syntax validation.
+- Nextcloud application metadata schema validation.
+
+### Development status
+
+- Live MQTT integration testing pending.
+- Browser interface validation pending.
+- Persistent historical storage and graphs not yet implemented.
+
 ## 0.3.0
 
 ### Added

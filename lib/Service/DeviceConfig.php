@@ -140,13 +140,38 @@ class DeviceConfig {
                     );
                 }
 
-                if (isset($topics[$topic])) {
+                $jsonPath = '';
+
+                if (in_array(
+                    $format,
+                    ['json_value', 'json_text'],
+                    true
+                )) {
+                    $jsonPath = $measurement['jsonPath'] ?? '/value';
+
+                    if (
+                        !is_string($jsonPath) ||
+                        !MeasurementIdentity::validPath($jsonPath)
+                    ) {
+                        throw new \InvalidArgumentException(
+                            'Invalid JSON extraction path.'
+                        );
+                    }
+                }
+
+                $identity = MeasurementIdentity::key(
+                    $prefix,
+                    $topic,
+                    $jsonPath
+                );
+
+                if (isset($topics[$identity])) {
                     throw new \InvalidArgumentException(
-                        'Duplicate measurement topic.'
+                        'Duplicate measurement mapping.'
                     );
                 }
 
-                $topics[$topic] = true;
+                $topics[$identity] = true;
 
                 $mapped[] = [
                     'topic' => $topic,
@@ -154,6 +179,7 @@ class DeviceConfig {
                     'unit' => $unit,
                     'scale' => (float) $scale,
                     'format' => $format,
+                    'jsonPath' => $jsonPath,
                     'protected' => (bool) (
                         $measurement['protected'] ?? true
                     ),

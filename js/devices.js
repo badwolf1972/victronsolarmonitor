@@ -88,6 +88,54 @@
                 Number.isFinite(Number(value));
         }
 
+        function isJsonFormat(format) {
+            return ['json_value', 'json_text'].includes(format);
+        }
+
+        function measurementPath(measurement) {
+            return isJsonFormat(measurement.format)
+                ? measurement.jsonPath ?? '/value'
+                : '';
+        }
+
+        function extractJson(raw, path) {
+
+            if (
+                !path.startsWith('/') ||
+                /~(?![01])/.test(path)
+            ) {
+                return undefined;
+            }
+
+            let value = JSON.parse(raw);
+
+            for (const segment of path.slice(1).split('/')) {
+
+                const key = segment
+                    .replace(/~1/g, '/')
+                    .replace(/~0/g, '~');
+
+                if (
+                    value === null ||
+                    typeof value !== 'object' ||
+                    !Object.hasOwn(value, key)
+                ) {
+                    return undefined;
+                }
+
+                if (
+                    Array.isArray(value) &&
+                    !/^(0|[1-9][0-9]*)$/.test(key)
+                ) {
+                    return undefined;
+                }
+
+                value = value[key];
+            }
+
+            return value;
+        }
+
         function detectFormat(value) {
             try {
                 const parsed = JSON.parse(value);
@@ -123,7 +171,10 @@
                 measurement.format === 'json_text'
             ) {
                 try {
-                    value = JSON.parse(raw)?.value;
+                    value = extractJson(
+                        raw,
+                        measurementPath(measurement)
+                    );
                 } catch (error) {
                     return 'Invalid JSON';
                 }
@@ -152,7 +203,14 @@
                 return 'Not numeric';
             }
 
-            const key = measurement.topic.split('/').pop().toLowerCase();
+            const jsonPath = measurementPath(measurement);
+
+            const key = jsonPath && jsonPath !== '/value'
+                ? jsonPath.split('/').pop()
+                    .replace(/~1/g, '/')
+                    .replace(/~0/g, '~')
+                    .toLowerCase()
+                : measurement.topic.split('/').pop().toLowerCase();
 
             const veDirect =
                 profile === 'vedirect_raw' ||
@@ -240,23 +298,38 @@
                         incomingMeasurement.value
                     );
 
+                    const incomingFormat =
+                        incomingMeasurement.format ||
+                        detectFormat(incomingMeasurement.value);
+
+                    const incomingPath =
+                        incomingMeasurement.jsonPath ??
+                        (isJsonFormat(incomingFormat) ? '/value' : '');
+
                     const existing = device.measurements.find(
-                        item => item.topic === incomingMeasurement.topic
+                        item =>
+                            item.topic === incomingMeasurement.topic &&
+                            measurementPath(item) === incomingPath
                     );
 
                     if (!existing) {
 
                         const suggestion =
                             window.VSMMeasurementMapping.suggest(
-                                incomingMeasurement.topic, device.profile
+                                incomingMeasurement.topic,
+                                device.profile,
+                                incomingPath,
+                                incomingMeasurement.format ?? null
                             );
 
                         device.measurements.push({
                             topic: incomingMeasurement.topic,
+                            jsonPath: incomingPath,
                             label: suggestion.label,
                             unit: suggestion.unit,
                             scale: suggestion.scale,
                             format: suggestion.format ||
+                                incomingMeasurement.format ||
                                 detectFormat(incomingMeasurement.value),
                             protected: false,
                             enabled: false
@@ -390,7 +463,9 @@
                 function getSuggestion(measurement) {
                     return window.VSMMeasurementMapping.suggest(
                         measurement.topic,
-                        device.profile
+                        device.profile,
+                        measurementPath(measurement),
+                        measurement.format
                     );
                 }
 
@@ -450,7 +525,11 @@
                         measurement.unit = suggestion.unit;
                         measurement.scale = suggestion.scale;
 
-                        if (suggestion.format) {
+                        if (
+                            suggestion.format &&
+                            isJsonFormat(suggestion.format) ===
+                                isJsonFormat(measurement.format)
+                        ) {
                             measurement.format = suggestion.format;
                         }
 
@@ -489,8 +568,13 @@
                             measurement.label = suggestion.label;
                             measurement.unit = suggestion.unit;
                             measurement.scale = suggestion.scale;
-                            measurement.format = suggestion.format ||
-                                measurement.format;
+                            if (
+                                suggestion.format &&
+                                isJsonFormat(suggestion.format) ===
+                                    isJsonFormat(measurement.format)
+                            ) {
+                                measurement.format = suggestion.format;
+                            }
 
                             measurement.enabled = true;
                             count++;
@@ -526,6 +610,7 @@
                 for (const label of [
                     'Use',
                     'MQTT topic',
+                    'JSON path',
                     'Label',
                     'Unit',
                     'Multiplier',
@@ -581,11 +666,7 @@
                         measurement.topic
                     ));
 
-                    const suggestion =
-                        window.VSMMeasurementMapping.suggest(
-                            measurement.topic,
-                            device.profile
-                        );
+                    const suggestion = getSuggestion(measurement);
 
                     if (suggestion.recommended) {
                         topicCell.appendChild(element(
@@ -611,6 +692,26 @@
                         measurement.protected = true;
                         protect.checked = true;
                     }
+
+                    const jsonPathInput = textInput(
+                        measurementPath(measurement),
+                        value => {
+                            measurement.jsonPath = value;
+                            protectMapping();
+                            updatePreview();
+                        },
+                        512
+                    );
+
+                    jsonPathInput.placeholder = '/value';
+
+                    jsonPathInput.title =
+                        'JSON extraction path, for example /voltage';
+
+                    jsonPathInput.disabled =
+                        !isJsonFormat(measurement.format);
+
+                    cell(jsonPathInput);
 
                     cell(textInput(
                         measurement.label,
@@ -662,7 +763,21 @@
 
                     format.addEventListener('change', () => {
                         measurement.format = format.value;
-                            protectMapping();
+
+                        if (isJsonFormat(measurement.format)) {
+                            measurement.jsonPath =
+                                measurement.jsonPath || '/value';
+                        } else {
+                            measurement.jsonPath = '';
+                        }
+
+                        jsonPathInput.value =
+                            measurementPath(measurement);
+
+                        jsonPathInput.disabled =
+                            !isJsonFormat(measurement.format);
+
+                        protectMapping();
                         updatePreview();
                         markDirty();
                     });
@@ -741,6 +856,9 @@
                     for (const measurement of device.measurements) {
                         measurement.protected =
                             measurement.protected ?? true;
+
+                        measurement.jsonPath =
+                            measurementPath(measurement);
                     }
                 }
                 loaded = true;

@@ -36,15 +36,9 @@ class StreamCoordinator {
 
     private function configurationId(): string {
 
-        return hash(
-            'sha256',
-            json_encode(
-                [
-                    $this->broker->get(),
-                    $this->devices->get(),
-                ],
-                JSON_THROW_ON_ERROR
-            )
+        return ConfigurationIdentity::key(
+            $this->broker->get(),
+            $this->devices->get()
         );
     }
 

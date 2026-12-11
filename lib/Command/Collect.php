@@ -109,7 +109,9 @@ class Collect extends Command {
 
             $output->writeln(
                 'Measurements collected: ' .
-                $collection['readingCount']
+                $collection['readingCount'] . ' / ' .
+                ($collection['expectedCount'] ??
+                    $collection['cachedReadingCount'])
             );
 
             $output->writeln(

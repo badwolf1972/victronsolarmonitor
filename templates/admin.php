@@ -217,7 +217,8 @@ script('victronsolarmonitor', 'devices');
                       rows="5">victron/#
 N/#
 solar/#
-grid_meter/#</textarea>
+grid_meter/#
+home/battery/#</textarea>
 
             <p>Enter one MQTT topic filter per line.
                Custom topic filters are supported.</p>
