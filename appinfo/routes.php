@@ -17,6 +17,8 @@ return [
         ['name' => 'historicalConfiguration#index', 'url' => '/api/history/configuration', 'verb' => 'GET'],
         ['name' => 'historicalConfiguration#save', 'url' => '/api/history/configuration', 'verb' => 'POST'],
         ['name' => 'historicalEstimate#index', 'url' => '/api/history/estimate', 'verb' => 'GET'],
+        ['name' => 'historicalRead#metrics', 'url' => '/api/history/metrics', 'verb' => 'GET'],
+        ['name' => 'historicalRead#series', 'url' => '/api/history/series', 'verb' => 'GET'],
 
         ['name' => 'discovery#scan', 'url' => '/api/discovery/scan', 'verb' => 'POST'],
 

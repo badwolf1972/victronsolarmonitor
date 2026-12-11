@@ -46,6 +46,7 @@ run_test tests/integration/historical-recorder.php
 run_test tests/integration/historical-configuration.php
 
 run_test tests/integration/historical-estimate.php
+run_test tests/integration/historical-read.php
 
 echo
 echo "========================================"
