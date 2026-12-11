@@ -123,3 +123,32 @@ The complete integration suite finished in two seconds.
 
 Live browser, HTTP middleware, production upgrade and
 sustained MQTT/database performance testing remain pending.
+
+### Historical administration milestone
+
+Verified on 11 December 2026 using PHP 8.4,
+Nextcloud 35 and MariaDB 11.8.
+
+| Test category | Passing assertions |
+|---|---:|
+| Standalone PHP baseline | 340 |
+| PHP storage estimator | 32 |
+| JavaScript measurement mapping | 21 |
+| JavaScript storage estimator | 47 |
+| Database integration | 169 |
+| Historical recorder | 36 |
+| Historical configuration controller | 62 |
+| Historical estimate controller | 31 |
+| Total | 738 |
+
+All 738 assertions passed with zero failures.
+
+The estimator controller tests verify read-only configuration
+access, numeric measurement eligibility, collection mode
+validation, cache controls and recovery from configuration
+failures.
+
+The complete integration suite finished in two seconds.
+
+Live browser, HTTP middleware, production upgrade and
+sustained MQTT/database performance testing remain pending.
