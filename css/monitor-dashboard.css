@@ -383,3 +383,66 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Historical performance reporting */
+
+#vsm-report-status {
+    padding: 12px;
+    background: var(--color-background-hover);
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+#vsm-report-results[hidden] {
+    display: none !important;
+}
+
+#vsm-report-results h3 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+.vsm-report-table-container {
+    overflow-x: auto;
+    margin-top: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+
+.vsm-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.vsm-report-table th,
+.vsm-report-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.vsm-report-table th:first-child {
+    text-align: left;
+}
+
+.vsm-report-table thead {
+    background: var(--color-background-hover);
+}
+
+.vsm-report-table tbody tr:hover {
+    background: var(--color-background-hover);
+}
+
+.vsm-report-table tbody tr:last-child td,
+.vsm-report-table tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+#vsm-report-quality {
+    margin-top: 16px;
+    color: var(--color-text-maxcontrast);
+    line-height: 1.6;
+    font-size: 13px;
+}

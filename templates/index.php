@@ -3,6 +3,8 @@ style('victronsolarmonitor', 'monitor-dashboard');
 script('victronsolarmonitor', 'dashboard');
 script('victronsolarmonitor', 'history-chart');
 script('victronsolarmonitor', 'history-dashboard');
+script('victronsolarmonitor', 'history-reports');
+script('victronsolarmonitor', 'history-report-ui');
 ?>
 
 <div id="app-content">
@@ -22,6 +24,8 @@ script('victronsolarmonitor', 'history-dashboard');
         <div id="vsm-dashboard-devices"></div>
 
         <?php require __DIR__ . '/history-dashboard.php'; ?>
+
+        <?php require __DIR__ . '/history-reports.php'; ?>
 
         <footer class="vsm-footer">
             Dashboard refreshes automatically every 5 seconds.
