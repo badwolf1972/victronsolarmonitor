@@ -73,6 +73,8 @@ This application is not affiliated with Victron Energy.
     </dependencies>
     <background-jobs>
         <job>OCA\VictronSolarMonitor\BackgroundJob\CollectReadings</job>
+        <job>OCA\VictronSolarMonitor\BackgroundJob\AggregateHistory</job>
+        <job>OCA\VictronSolarMonitor\BackgroundJob\RetainHistory</job>
     </background-jobs>
     <commands>
         <command>OCA\VictronSolarMonitor\Command\Collect</command>

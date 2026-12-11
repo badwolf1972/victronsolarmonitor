@@ -83,6 +83,8 @@ class LiveCollector {
 
         $configurationId = ConfigurationIdentity::key($settings, $configured);
 
+        $historicalSourceId = HistoricalSource::key($settings);
+
         $expected = [];
 
         foreach ($subscriptions as $topic => $mappings) {
@@ -104,6 +106,8 @@ class LiveCollector {
                     'jsonPath' => $jsonPath,
                     'label' => $mapping['measurement']['label'],
                     'profile' => $mapping['profile'],
+                    'format' => $mapping['measurement']['format'] ?? 'numeric',
+                    'scale' => (float) ($mapping['measurement']['scale'] ?? 1),
                     'value' => null,
                     'type' => null,
                     'unit' => $mapping['measurement']['unit'],
@@ -124,6 +128,7 @@ class LiveCollector {
                 'success' => true,
                 'message' => 'No measurements selected.',
                 'configurationId' => $configurationId,
+                'historicalSourceId' => $historicalSourceId,
                 'expected' => [],
                 'collectedAt' => time(),
                 'subscriptionCount' => 0,
@@ -217,6 +222,8 @@ class LiveCollector {
                                 'jsonPath' => $jsonPath,
                                 'label' => $measurement['label'],
                                 'profile' => $mapping['profile'],
+                                'format' => $measurement['format'] ?? 'numeric',
+                                'scale' => (float) ($measurement['scale'] ?? 1),
                                 'value' => $converted['value'],
                                 'type' => $converted['type'],
                                 'unit' => $converted['unit'],
@@ -262,6 +269,7 @@ class LiveCollector {
                         'success' => true,
                         'message' => 'MQTT streaming active.',
                         'configurationId' => $configurationId,
+                        'historicalSourceId' => $historicalSourceId,
                         'expected' => array_values($expected),
                         'duration' => microtime(true) - $started,
                         'subscriptionCount' => count($subscriptions),
@@ -296,6 +304,7 @@ class LiveCollector {
             'success' => true,
             'message' => 'MQTT collection completed.',
             'configurationId' => $configurationId,
+            'historicalSourceId' => $historicalSourceId,
             'expected' => array_values($expected),
             'duration' => $duration,
             'subscriptionCount' => count($subscriptions),

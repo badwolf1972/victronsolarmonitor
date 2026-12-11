@@ -9,7 +9,7 @@ use OCP\IMemcacheTTL;
 
 class CollectionLock {
 
-    private const LOCK_PREFIX =
+    protected const LOCK_PREFIX =
         'victronsolarmonitor_collection';
 
     private const LOCK_KEY = 'collector';
@@ -23,14 +23,14 @@ class CollectionLock {
 
     public function supportsRenewal(): bool {
         return $this->cacheFactory->createLocking(
-            self::LOCK_PREFIX
+            static::LOCK_PREFIX
         ) instanceof IMemcacheTTL;
     }
 
     private function backend(): IMemcacheTTL {
 
         $locking = $this->cacheFactory->createLocking(
-            self::LOCK_PREFIX
+            static::LOCK_PREFIX
         );
 
         if (!$locking instanceof IMemcacheTTL) {

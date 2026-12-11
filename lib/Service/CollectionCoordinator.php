@@ -16,7 +16,8 @@ class CollectionCoordinator {
         private IAppConfig $appConfig,
         private IConfig $config,
         private LiveCollector $collector,
-        private ReadingsCache $cache
+        private ReadingsCache $cache,
+        private HistoricalRecorder $historical
     ) {
     }
 
@@ -96,6 +97,8 @@ class CollectionCoordinator {
             }
 
             $this->cache->store($collection);
+
+            $this->historical->record($collection);
 
             return $this->cache->get();
 

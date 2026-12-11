@@ -19,7 +19,8 @@ class StreamCoordinator {
         private BrokerConfig $broker,
         private DeviceConfig $devices,
         private LiveCollector $collector,
-        private ReadingsCache $cache
+        private ReadingsCache $cache,
+        private HistoricalRecorder $historical
     ) {
     }
 
@@ -124,6 +125,8 @@ class StreamCoordinator {
                 $this->cache->store($snapshot);
 
                 $onSnapshot($snapshot);
+
+                $this->historical->record($snapshot);
             };
 
             $result = $this->collector->collect(
