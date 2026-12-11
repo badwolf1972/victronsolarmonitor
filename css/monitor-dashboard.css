@@ -246,3 +246,140 @@
         font-size: 24px;
     }
 }
+
+/* Historical monitoring dashboard */
+
+.vsm-history-dashboard {
+    margin-top: 28px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-main-background);
+}
+
+.vsm-history-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.vsm-history-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.vsm-history-controls select,
+.vsm-history-controls input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.vsm-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#vsm-history-status {
+    padding: 12px;
+    background: var(--color-background-hover);
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+#vsm-history-results[hidden] {
+    display: none !important;
+}
+
+.vsm-history-statistics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.vsm-history-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+
+.vsm-history-stat span {
+    color: var(--color-text-maxcontrast);
+}
+
+.vsm-history-stat strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.vsm-history-chart {
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.vsm-history-chart svg {
+    display: block;
+    width: 100%;
+    min-width: 480px;
+    height: auto;
+}
+
+.vsm-history-axis {
+    fill: var(--color-main-text);
+    font-size: 12px;
+}
+
+.vsm-history-gridline {
+    stroke: var(--color-border);
+    stroke-width: 1;
+}
+
+.vsm-history-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.vsm-history-legend span {
+    border-left: 5px solid;
+    padding-left: 8px;
+}
+
+.vsm-history-detail {
+    min-height: 24px;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: var(--color-background-hover);
+}
+
+.vsm-history-note,
+#vsm-history-coverage {
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+    .vsm-history-dashboard {
+        padding: 12px;
+    }
+
+    .vsm-history-controls {
+        grid-template-columns: 1fr;
+    }
+}
