@@ -36,6 +36,7 @@
         let metrics = new Map();
         let busy = false;
         let generation = 0;
+        let currentReport = null;
 
         function element(tag, text, className) {
             const node = document.createElement(tag);
@@ -87,6 +88,7 @@
 
         function invalidate() {
             generation++;
+            currentReport = null;
             results.hidden = true;
 
             status.textContent =
@@ -619,6 +621,12 @@
 
                 render(current, baseline, selected);
 
+                currentReport = {
+                    current,
+                    baseline,
+                    metric: selected
+                };
+
                 status.textContent =
                     'Historical performance report generated.';
 
@@ -638,6 +646,31 @@
 
         year.addEventListener('change', invalidate);
         previous.addEventListener('change', invalidate);
+
+        get('export').addEventListener('click', () => {
+            if (!currentReport || results.hidden || busy) return;
+
+            try {
+                const exporter = window.VSMHistoryExport;
+
+                exporter.download(
+                    exporter.report(
+                        currentReport.current,
+                        currentReport.baseline,
+                        currentReport.metric
+                    ),
+                    exporter.filename([
+                        'victron-report',
+                        currentReport.metric.id,
+                        currentReport.metric.label,
+                        currentReport.current.year,
+                        currentReport.baseline.year
+                    ])
+                );
+            } catch (error) {
+                status.textContent = 'Unable to export report.';
+            }
+        });
 
         form.addEventListener('submit', generate);
 

@@ -87,6 +87,13 @@
 
     <div id="vsm-history-results" hidden>
 
+        <div class="vsm-history-actions">
+            <button type="button"
+                    id="vsm-history-export">
+                Export readings (CSV)
+            </button>
+        </div>
+
         <div id="vsm-history-statistics"
              class="vsm-history-statistics"></div>
 

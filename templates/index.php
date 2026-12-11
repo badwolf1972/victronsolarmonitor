@@ -1,6 +1,7 @@
 <?php
 style('victronsolarmonitor', 'monitor-dashboard');
 script('victronsolarmonitor', 'dashboard');
+script('victronsolarmonitor', 'history-export');
 script('victronsolarmonitor', 'history-chart');
 script('victronsolarmonitor', 'history-dashboard');
 script('victronsolarmonitor', 'history-reports');

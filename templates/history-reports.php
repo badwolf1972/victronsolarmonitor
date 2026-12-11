@@ -54,6 +54,13 @@
 
     <div id="vsm-report-results" hidden>
 
+        <div class="vsm-history-actions">
+            <button type="button"
+                    id="vsm-report-export">
+                Export report (CSV)
+            </button>
+        </div>
+
         <h3 id="vsm-report-title"></h3>
 
         <div id="vsm-report-summary"

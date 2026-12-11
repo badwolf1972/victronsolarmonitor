@@ -610,6 +610,30 @@
 
         display.addEventListener('change', render);
 
+        get('export').addEventListener('click', () => {
+            if (!current || results.hidden || busy) return;
+
+            try {
+                const exporter = window.VSMHistoryExport;
+
+                exporter.download(
+                    exporter.history(current),
+                    exporter.filename([
+                        'victron-history',
+                        current.metric.id,
+                        current.metric.label,
+                        current.resolution,
+                        new Date(current.start * 1000)
+                            .toISOString().slice(0, 10),
+                        new Date((current.end - 1) * 1000)
+                            .toISOString().slice(0, 10)
+                    ])
+                );
+            } catch (error) {
+                status.textContent = 'Unable to export readings.';
+            }
+        });
+
         form.addEventListener('submit', loadHistory);
 
         refreshMetrics.addEventListener('click', () => {
